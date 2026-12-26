@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រង និងស្រង់ពិន្ទុសិស្ស - ថ្នាក់ទី 10G វិទ្យាល័យបាភ្នំ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro & Moul -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Moul&display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) for real Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- ExcelJS & FileSaver for Styled Excel Tables & Live Formulas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- html2canvas for Saving Table as High-Res Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF for Generating PDF Score Report -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background: radial-gradient(circle at 12% 15%, #dbeafe 0%, transparent 45%),
+                        radial-gradient(circle at 88% 20%, #e0e7ff 0%, transparent 45%),
+                        radial-gradient(circle at 50% 88%, #fce7f3 0%, transparent 50%),
+                        #eef2f6;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .font-moul {
+            font-family: 'Moul', serif;
+        }
+
+        /* Translucent Frosted Glass Surfaces */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 30px -10px rgba(15, 23, 42, 0.07);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 24px -6px rgba(30, 41, 59, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        /* Fluid Water-like Touch & Ripple Interaction */
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1),
+                        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.25s ease;
+            will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .liquid-btn:hover {
+            transform: translateY(-2px) scale(1.018);
+        }
+        .liquid-btn:active {
+            transform: scale(0.94, 0.96);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .water-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(147, 197, 253, 0.35) 55%, rgba(255, 255, 255, 0) 75%);
+            pointer-events: none;
+            animation: ripple-expand 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes ripple-expand {
+            0% {
+                transform: scale(0);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        /* Smooth Gate Entrance */
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-float-in {
+            animation: floatIn 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+
+        /* Remove light/white background from logos seamlessly */
+        .logo-cutout {
+            mix-blend-mode: multiply;
+            filter: contrast(1.06) saturate(1.08);
+        }
+
+        /* Intro Logo Collide & Merge Animations */
+        @keyframes slideCollideLeft {
+            0% { opacity: 0; transform: translateX(-140px) scale(0.75) rotate(-10deg); }
+            65% { opacity: 1; transform: translateX(12px) scale(1.06) rotate(3deg); }
+            82% { transform: translateX(-5px) scale(0.98) rotate(-1deg); }
+            100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+        }
+        @keyframes slideCollideRight {
+            0% { opacity: 0; transform: translateX(140px) scale(0.75) rotate(10deg); }
+            65% { opacity: 1; transform: translateX(-12px) scale(1.06) rotate(-3deg); }
+            82% { transform: translateX(5px) scale(0.98) rotate(1deg); }
+            100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+        }
+        @keyframes collisionSpark {
+            0% { opacity: 0; transform: scale(0.3); }
+            45% { opacity: 1; transform: scale(1.25); }
+            100% { opacity: 0; transform: scale(1.85); }
+        }
+        .animate-collide-left {
+            animation: slideCollideLeft 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+        .animate-collide-right {
+            animation: slideCollideRight 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+        .animate-collision-spark {
+            animation: collisionSpark 0.8s ease-out forwards;
+        }
+
+        /* Floating MoEYS Emblem during 1-100% Counter */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(2deg) scale(1.04); }
+        }
+        .animate-gentle-float {
+            animation: gentleFloat 2.8s ease-in-out infinite;
+        }
+
+        /* Guided Tour Spotlight Ring */
+        .tour-highlight {
+            position: relative;
+            z-index: 62 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.75), 0 0 0 9px rgba(191, 219, 254, 0.7), 0 16px 36px rgba(15, 23, 42, 0.28) !important;
+            border-radius: 18px;
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Crisp Solid Glass Surface for Guided Tour Popover */
+        .tour-popover-card {
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(12px) saturate(140%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+            border: 1.5px solid rgba(147, 197, 253, 0.9) !important;
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 1) !important;
+        }
+
+        /* Custom Scrollbar for Table */
+        .table-container::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 0.6);
+            border-radius: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.55);
+            border-radius: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.75);
+        }
+
+        /* Score input styling */
+        .score-input {
+            width: 52px;
+            text-align: center;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 4px 2px;
+            background: rgba(255, 255, 255, 0.45);
+            transition: all 0.22s cubic-bezier(0.22, 1.25, 0.36, 1);
+            font-weight: 600;
+        }
+        .score-input:hover {
+            border-color: rgba(148, 163, 184, 0.6);
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.03);
+        }
+        .score-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        /* Remove number arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Print Media Query - Formats strictly for A4 Landscape Printing */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container, .glass-panel, .glass-card {
+                background: white !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .table-container {
+                overflow: visible !important;
+                max-height: none !important;
+                border: 1px solid #000 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9pt !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 3px 4px !important;
+            }
+            .score-input {
+                border: none !important;
+                background: transparent !important;
+                width: 100% !important;
+                padding: 0 !important;
+                font-size: 9pt !important;
+            }
+            .sticky-col {
+                position: static !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-950">
+
+    <!-- Animated Startup Splash Screen (1-100% Counter + Logo Collision) -->
+    <div id="startup-splash-screen" class="no-print fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-opacity duration-500">
+        <div class="max-w-xl w-full text-center px-4">
+            
+            <!-- Stage 1: Initial Logo & 1 - 100% Counter -->
+            <div id="splash-stage-1" class="flex flex-col items-center justify-center transition-all duration-400">
+                <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center mb-5">
+                    <div class="absolute inset-0 rounded-full bg-blue-400/20 blur-2xl animate-pulse"></div>
+                    <img id="splash-first-logo"
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGhF6H4Sh-URRKzPAKGM5zdtyjO8m0b2AwecjS5UXDkI6FK76SW77pOiQa&s=10"
+                        alt="Logo ចាប់ផ្តើម"
+                        class="w-28 h-28 sm:w-32 sm:h-32 object-contain logo-cutout relative z-10 transition-transform duration-300 scale-100"
+                        onerror="this.style.display='none'">
+                </div>
+
+                <!-- 1 - 100% Counter Display -->
+                <div class="font-moul text-2xl sm:text-3xl text-blue-900 tracking-wider mb-3">
+                    <span id="splash-counter-num">1</span>%
+                </div>
+
+                <!-- Floating Clickable Ministry of Education Emblem -->
+                <a href="https://moeys.gov.kh/kh" target="_blank" rel="noopener noreferrer"
+                    title="ចូលទៅកាន់គេហទំព័រក្រសួងអប់រំ យុវជន និងកីឡា (moeys.gov.kh)"
+                    class="animate-gentle-float group inline-flex flex-col items-center justify-center my-2 p-2.5 rounded-3xl hover:bg-white/60 transition cursor-pointer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Emblem_of_the_Ministry_of_Education%2C_Youth_and_Sport_%28Cambodia%29.svg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+                        alt="ក្រសួងអប់រំ យុវជន និងកីឡា"
+                        class="w-20 h-20 sm:w-24 sm:h-24 object-contain logo-cutout group-hover:scale-110 transition-transform duration-300"
+                        onerror="this.style.display='none'">
+                    <span class="text-[11px] font-bold text-blue-800/90 group-hover:text-blue-950 mt-1 flex items-center gap-1">
+                        <span>ក្រសួងអប់រំ យុវជន និងកីឡា</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </span>
+                </a>
+
+                <!-- Sleek Progress Bar -->
+                <div class="w-64 sm:w-72 h-2.5 bg-white/80 rounded-full overflow-hidden shadow-inner border border-blue-200/70 p-0.5 mt-1">
+                    <div id="splash-progress-bar" class="h-full w-[1%] rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 transition-all duration-75"></div>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-3">កំពុងដំណើរការប្រព័ន្ធ...</p>
+            </div>
+
+            <!-- Stage 2: NGS Logo & MoEYS Emblem Collide Together -->
+            <div id="splash-stage-2" class="hidden flex-col items-center justify-center">
+                <div class="relative flex items-center justify-center gap-3 sm:gap-5 mb-6 py-2">
+                    <!-- Collision Flash Ring -->
+                    <div id="splash-spark" class="hidden absolute w-24 h-24 rounded-full bg-amber-300/50 blur-xl pointer-events-none"></div>
+
+                    <!-- NGS Logo (Left) -->
+                    <div id="splash-ngs-wrap" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCiC1Bx65_07tUn-MCcZYWSgrVGd3Uz1FXpohA_Ggk5NxJIlesNfLA6z5o&s=10"
+                            alt="សាលារៀនជំនាន់ថ្មី"
+                            class="w-24 h-24 sm:w-28 sm:h-28 object-contain logo-cutout"
+                            onerror="this.style.display='none'">
+                    </div>
+
+                    <!-- Ministry of Education Emblem (Right) -->
+                    <div id="splash-moeys-wrap" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Emblem_of_the_Ministry_of_Education%2C_Youth_and_Sport_%28Cambodia%29.svg"
+                            alt="ក្រសួងអប់រំ យុវជន និងកីឡា"
+                            class="w-24 h-24 sm:w-28 sm:h-28 object-contain logo-cutout"
+                            onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <div id="splash-ngs-title" class="opacity-0 transition-all duration-500 translate-y-2">
+                    <h2 class="font-moul text-base sm:text-xl text-blue-950 leading-relaxed">
+                        ប្រព័ន្ធរៀបចំតាមសាលារៀនជំនាន់ថ្មី
+                    </h2>
+                    <p class="text-xs sm:text-sm font-bold text-indigo-800 mt-1">
+                        វិទ្យាល័យបាភ្នំ • ថ្នាក់ទី 10G
+                    </p>
+                </div>
+
+                <!-- Enter System Button (Appears after logo collision) -->
+                <div id="splash-enter-btn-wrap" class="mt-6 opacity-0 translate-y-3 pointer-events-none transition-all duration-500">
+                    <button onclick="enterSystemFromSplash()"
+                        class="liquid-btn px-7 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-xl shadow-blue-600/30 border border-white/60 inline-flex items-center gap-2.5">
+                        <span>ចូលទៅប្រព័ន្ធ</span>
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Subject Entry Selector Screen (Shown Immediately on Entry) -->
+    <div id="subject-entry-gate" class="no-print fixed inset-0 z-50 overflow-y-auto bg-slate-900/25 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300">
+        <div class="glass-panel animate-float-in max-w-4xl w-full rounded-[32px] p-6 sm:p-8 relative">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-[22px] bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 mb-3">
+                    <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                </div>
+                <h2 class="font-moul text-lg sm:text-xl text-slate-900">វិទ្យាល័យបាភ្នំ • ថ្នាក់ទី 10G</h2>
+                <p class="text-sm sm:text-base font-semibold text-blue-800 mt-1">សូមជ្រើសរើសមុខវិជ្ជារបស់អ្នក ដើម្បីចូលទៅស្រង់ពិន្ទុ</p>
+            </div>
+
+            <!-- Concise Key Guide for Teachers -->
+            <div class="mb-5 glass-card rounded-2xl p-3.5 sm:p-4 border border-white/90">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-indigo-950 mb-2.5">
+                    <i data-lucide="compass" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span>មគ្គុទ្ទេសក៍ណែនាំចំណុចសំខាន់ៗសម្រាប់លោកគ្រូ-អ្នកគ្រូ៖</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 leading-relaxed">
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">១.</span>
+                        <span><strong>ជ្រើសរើសមុខវិជ្ជា៖</strong> ចុចលើមុខវិជ្ជារបស់អ្នក ដើម្បីស្រង់ពិន្ទុ និងទាញយកតែមុខវិជ្ជានោះដាច់ដោយឡែក។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">២.</span>
+                        <span><strong>កំណត់ពិន្ទុពេញ៖</strong> លោកគ្រូ-អ្នកគ្រូអាចប្តូរ «ពិន្ទុពេញ (Max)» តាមមុខវិជ្ជា និងតាមខែបានដោយផ្ទាល់។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">៣.</span>
+                        <span><strong>រក្សាទុកតាមខែ៖</strong> ពិន្ទុត្រូវបានរក្សាទុកដាច់ដោយឡែកតាមខែនីមួយៗដោយស្វ័យប្រវត្តិ (មិនបាត់បង់)។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">៤.</span>
+                        <span><strong>ព្រីន / រូបភាព / Excel / Word / Sheets៖</strong> អាចព្រីន រក្សាទុកជារូបភាព ឬនាំចេញឯកសារបានភ្លាមៗ។</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Cards Grid -->
+            <div id="entry-subject-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-3.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Homeroom All Subjects Option -->
+            <div class="mt-5 pt-4 border-t border-white/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-xs text-slate-600 font-medium">ទិន្នន័យពិន្ទុតាមមុខវិជ្ជានីមួយៗ ត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ</p>
+                <button onclick="enterWorkspaceWithSubject('ALL')" class="liquid-btn w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 flex items-center justify-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>តារាងបូកសរុបគ្រប់មុខវិជ្ជា (គ្រូបន្ទុកថ្នាក់)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation & Control Bar (Hidden when printing) -->
+    <header class="no-print glass-header text-slate-900 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Title & School Info -->
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-600 p-2.5 rounded-2xl shadow-md shadow-blue-500/20 text-white">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-wide flex flex-wrap items-center gap-2 text-slate-900">
+                        ប្រព័ន្ធស្រង់ពិន្ទុសិស្ស ថ្នាក់ទី 10G
+                        <span class="text-xs bg-blue-600/15 text-blue-900 border border-blue-400/40 font-bold px-2.5 py-0.5 rounded-full">វិទ្យាល័យបាភ្នំ</span>
+                    </h1>
+                    <p class="text-xs text-slate-600 flex items-center gap-2 mt-0.5">
+                        <span id="save-status-badge" class="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> រក្សាទុកទិន្នន័យដោយស្វ័យប្រវត្តិ
+                        </span>
+                        <span>•</span>
+                        <span>សិស្សសរុប៖ <strong id="header-total-students" class="text-slate-900">50</strong> នាក់</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Guided Tour Button -->
+                <button id="tour-trigger-btn" onclick="startSubjectGuideTour(true)" class="liquid-btn bg-sky-500/20 hover:bg-sky-500/30 text-sky-950 border border-sky-300/80 text-xs sm:text-sm font-bold px-3 py-2 rounded-2xl shadow-sm transition flex items-center gap-1.5" title="មើលមគ្គុទ្ទេសក៍ប្រាប់ប៊ូតុង និងចំណុចសំខាន់ៗ">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-sky-700"></i>
+                    <span>មគ្គុទ្ទេសក៍</span>
+                </button>
+
+                <!-- Switch Subject Gate Button -->
+                <button id="switch-subject-btn" onclick="openSubjectEntryGate()" class="liquid-btn bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                    <span>ប្តូរមុខវិជ្ជា</span>
+                </button>
+
+                <!-- Logo Upload Toggle -->
+                <label id="logo-upload-btn" class="liquid-btn cursor-pointer bg-white/75 hover:bg-white text-slate-800 text-xs sm:text-sm font-medium px-3 py-2 rounded-2xl border border-white shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="image-plus" class="w-4 h-4 text-blue-600"></i>
+                    <span>Logo ក្រសួង</span>
+                    <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </label>
+
+                <button id="remove-logo-btn" onclick="removeLogo()" class="liquid-btn hidden bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-2xl shadow-sm transition flex items-center gap-1" title="ដក Logo ចេញ">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Print Button -->
+                <button id="print-action-btn" onclick="window.print()" class="liquid-btn bg-white/85 hover:bg-white text-slate-900 border border-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4 text-blue-700"></i>
+                    <span>ព្រីន</span>
+                </button>
+
+                <!-- Save as Image -->
+                <button id="save-image-btn" onclick="exportToImage()" class="liquid-btn bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-purple-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="image-down" class="w-4 h-4"></i>
+                    <span>រក្សាទុកជារូបភាព</span>
+                </button>
+
+                <!-- Export Excel -->
+                <button id="export-excel-btn" onclick="exportToExcel()" class="liquid-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-emerald-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Excel</span>
+                </button>
+
+                <!-- Export Word -->
+                <button id="export-word-btn" onclick="exportToWord()" class="liquid-btn bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-blue-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Word</span>
+                </button>
+
+                <!-- Export / Copy for Google Sheets -->
+                <button id="export-sheets-btn" onclick="openGoogleSheetModal()" class="liquid-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-amber-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="table" class="w-4 h-4"></i>
+                    <span>Google Sheets</span>
+                </button>
+
+                <!-- Send to Telegram Group (2 Options Dropdown) -->
+                <div id="telegram-send-dropdown-wrap" class="relative">
+                    <button id="send-telegram-btn" onclick="toggleTelegramMenu(event)" class="liquid-btn bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-sky-500/25 transition flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>ផ្ញើទៅ Telegram</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    </button>
+
+                    <!-- 2-Option Glass Menu -->
+                    <div id="telegram-options-menu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-sky-200 shadow-2xl p-1.5 z-50 animate-float-in">
+                        <button onclick="sendScoresToTelegram('pdf')" class="liquid-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-sky-50 transition flex items-center gap-2.5 text-slate-800">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-900">១. ផ្ញើជាឯកសារ (PDF File)</div>
+                                <div class="text-[11px] text-slate-500">ផ្ញើតារាងពិន្ទុជា File PDF ចូលក្រុម</div>
+                            </div>
+                        </button>
+                        <button onclick="sendScoresToTelegram('text')" class="liquid-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-sky-50 transition flex items-center gap-2.5 text-slate-800 mt-1">
+                            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="align-left" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-900">២. ផ្ញើជាអក្សរសុទ្ធ (Text)</div>
+                                <div class="text-[11px] text-slate-500">ផ្ញើអត្ថបទបញ្ជីពិន្ទុសិស្សចូលក្រុម</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filter, Month Tabs & Tools Section (Hidden when printing) -->
+    <section class="no-print max-w-[1600px] mx-auto px-4 pt-5 pb-3">
+        <div class="glass-panel rounded-[28px] p-4 sm:p-5">
+            <!-- Active Subject Info & Max Score Bar (Other subjects hidden until switching) -->
+            <div class="mb-4 pb-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span id="active-mode-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-2xl bg-indigo-600/15 text-indigo-950 border border-indigo-300/60 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-indigo-700"></i>
+                        <span>កំពុងស្រង់៖ ភាសាខ្មែរ</span>
+                    </span>
+                    <button onclick="openSubjectEntryGate()" class="liquid-btn bg-white/80 hover:bg-white text-indigo-700 border border-indigo-200/80 text-xs font-bold px-3 py-1.5 rounded-2xl shadow-sm flex items-center gap-1">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                        <span>ប្តូរមុខវិជ្ជាផ្សេង</span>
+                    </button>
+                </div>
+
+                <!-- Direct Max Score Input for Subject Teacher -->
+                <div id="direct-max-score-box" class="flex items-center gap-1.5 bg-white/80 border border-amber-300/80 px-3 py-1.5 rounded-2xl shadow-sm">
+                    <label for="subject-max-input" class="text-xs font-bold text-amber-900">ពិន្ទុពេញ (Max)៖</label>
+                    <input type="number" id="subject-max-input" min="1" max="1000" step="1"
+                        onchange="updateCurrentSubjectMaxScore(this.value)"
+                        class="w-16 text-center font-bold text-sm text-blue-900 bg-white border border-amber-400 rounded-xl px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        title="គ្រូមុខវិជ្ជាអាចវាយបញ្ចូលពិន្ទុពេញនៅទីនេះ (ឧ. 50, 75, 100)">
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- Month Selection Tabs -->
+                <div class="flex-1">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">ជ្រើសរើសខែ / ឆមាស៖</label>
+                    <div id="month-tabs" class="flex flex-wrap gap-1.5">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Academic Year & Search & Manage -->
+                <div class="flex flex-wrap items-end gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ឆ្នាំសិក្សា</label>
+                        <input type="text" id="academic-year-input" value="២០២៦ - ២០២៧" onchange="updateAcademicYear(this.value)" class="bg-white/80 border border-white rounded-2xl px-3 py-1.5 text-sm font-medium w-36 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ស្វែងរកឈ្មោះសិស្ស</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                            <input type="text" id="search-input" oninput="filterStudents()" placeholder="វាយឈ្មោះសិស្ស..." class="bg-white/80 border border-white rounded-2xl pl-9 pr-3 py-1.5 text-sm w-48 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <button onclick="openAddStudentModal()" class="liquid-btn bg-white/80 hover:bg-white text-indigo-700 border border-white font-semibold text-sm px-3.5 py-1.5 rounded-2xl shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>បន្ថែមសិស្ស</span>
+                    </button>
+
+                    <button onclick="openSubjectSettingsModal()" class="liquid-btn bg-white/80 hover:bg-white text-slate-700 border border-white font-semibold text-sm px-3.5 py-1.5 rounded-2xl shadow-sm transition flex items-center gap-1.5" title="កំណត់មេគុណ ឬពិន្ទុអតិបរមា">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>មុខវិជ្ជា</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Summary Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-white/70">
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-blue-700 font-semibold">សិស្សសរុប</p>
+                        <p class="text-xl font-bold text-blue-950" id="stat-total">50 នាក់</p>
+                    </div>
+                    <div class="bg-blue-500/15 p-2.5 rounded-2xl text-blue-700"><i data-lucide="users" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-emerald-700 font-semibold" id="stat-passed-label">ជាប់មធ្យមភាគ (≥ 50%)</p>
+                        <p class="text-xl font-bold text-emerald-950" id="stat-passed">0 នាក់</p>
+                    </div>
+                    <div class="bg-emerald-500/15 p-2.5 rounded-2xl text-emerald-700"><i data-lucide="award" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-amber-700 font-semibold" id="stat-failed-label">ធ្លាក់មធ្យមភាគ (< 50%)</p>
+                        <p class="text-xl font-bold text-amber-950" id="stat-failed">0 នាក់</p>
+                    </div>
+                    <div class="bg-amber-500/15 p-2.5 rounded-2xl text-amber-700"><i data-lucide="alert-circle" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-purple-700 font-semibold">ចំណាត់ថ្នាក់លេខ ១</p>
+                        <p class="text-sm font-bold text-purple-950 truncate max-w-[140px]" id="stat-top1">-</p>
+                    </div>
+                    <div class="bg-purple-500/15 p-2.5 rounded-2xl text-purple-700"><i data-lucide="trophy" class="w-5 h-5"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Printable Document & Score Table Container -->
+    <main class="max-w-[1600px] mx-auto px-4 pb-12">
+        <div id="printable-area" class="print-container glass-panel rounded-[28px] p-4 sm:p-6">
+            
+            <!-- Official Cambodian Administrative Header (Visible on screen & print) -->
+            <div class="mb-5 pb-4 border-b border-slate-300/80">
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+                    <!-- Left: Ministry & School + Optional Logo -->
+                    <div class="flex items-center gap-3.5">
+                        <div id="logo-preview-container" class="hidden shrink-0">
+                            <img id="ministry-logo-img" src="" alt="Logo ក្រសួងអប់រំ" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl">
+                        </div>
+                        <div class="leading-relaxed">
+                            <div class="font-moul text-xs sm:text-sm text-slate-900">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-800">មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តព្រៃវែង</div>
+                            <div class="text-xs sm:text-base font-extrabold text-blue-900">វិទ្យាល័យបាភ្នំ</div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Kingdom of Cambodia Motto -->
+                    <div class="text-left sm:text-center self-end sm:self-start leading-relaxed">
+                        <div class="font-moul text-xs sm:text-sm text-slate-900">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="font-moul text-xs sm:text-sm text-slate-900">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div class="text-xs text-slate-500 tracking-widest mt-0.5">***</div>
+                    </div>
+                </div>
+
+                <!-- Document Center Title -->
+                <div class="text-center mt-4">
+                    <h2 class="font-moul text-sm sm:text-lg text-slate-900">
+                        តារាងស្រង់ពិន្ទុ<span id="doc-subject-title" class="text-blue-900">មុខវិជ្ជា ភាសាខ្មែរ </span>ប្រចាំខែ <span id="doc-month-title" class="text-indigo-900">មករា</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-700 mt-1">
+                        ថ្នាក់ទី 10G &nbsp;•&nbsp; ឆ្នាំសិក្សា <span id="doc-year-title">២០២៦ - ២០២៧</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Score Table Wrapper -->
+            <div id="score-table-wrapper" class="table-container overflow-x-auto max-h-[68vh] border border-white/80 rounded-2xl bg-white/75 shadow-inner">
+                <table id="score-table" class="w-full text-xs sm:text-sm text-left border-collapse">
+                    <thead class="bg-slate-800/95 backdrop-blur-md text-white sticky top-0 z-20 select-none">
+                        <tr id="table-header-row">
+                            <!-- Headers generated dynamically -->
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-200/80 bg-transparent">
+                        <!-- Student rows generated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Official Signature Footer (Visible on screen & print) -->
+            <div class="mt-8 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs sm:text-sm text-slate-800">
+                <div>
+                    <div>បានឃើញ និងឯកភាព</div>
+                    <div class="font-moul mt-1 text-slate-900">នាយកវិទ្យាល័យបាភ្នំ</div>
+                    <div class="h-14"></div>
+                </div>
+                <div class="hidden sm:block"></div>
+                <div>
+                    <div>ថ្ងៃ................ខែ............ឆ្នាំ............ព.ស. ២៥៦...</div>
+                    <div>បាភ្នំ, ថ្ងៃទី.......ខែ..............ឆ្នាំ ២០២...</div>
+                    <div id="doc-signer-role" class="font-moul mt-1 text-slate-900">គ្រូបង្រៀនមុខវិជ្ជា ភាសាខ្មែរ</div>
+                    <div class="h-14"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Guided Tour Popover for Each Button & Key Feature -->
+    <div id="guided-tour-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-950/35 transition-opacity"></div>
+    <div id="guided-tour-popover" class="no-print hidden fixed z-[70] max-w-sm w-[calc(100%-2rem)] tour-popover-card rounded-[26px] p-5 animate-float-in">
+        <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-center gap-2">
+                <span id="tour-step-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-blue-600 text-white">១ / ៨</span>
+                <h4 id="tour-step-title" class="text-sm sm:text-base font-bold text-slate-950">ចំណងជើងមុខងារ</h4>
+            </div>
+            <button onclick="closeGuidedTour()" class="liquid-btn text-slate-600 hover:text-slate-950 p-1 rounded-full" title="បិទមគ្គុទ្ទេសក៍">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p id="tour-step-desc" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed mb-4"></p>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/90">
+            <button onclick="closeGuidedTour()" class="liquid-btn text-xs font-semibold text-slate-600 hover:text-slate-950 px-3 py-1.5 rounded-xl">
+                រំលង
+            </button>
+            <div class="flex items-center gap-2">
+                <button id="tour-prev-btn" onclick="prevTourStep()" class="liquid-btn text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1.5 rounded-xl">
+                    ថយក្រោយ
+                </button>
+                <button id="tour-next-btn" onclick="nextTourStep()" class="liquid-btn text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 px-3.5 py-1.5 rounded-xl shadow-sm">
+                    បន្ទាប់
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900/90 backdrop-blur-xl text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <span id="toast-message">រួចរាល់!</span>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="add-student-modal" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="glass-panel animate-float-in rounded-[28px] max-w-md w-full p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-white/70">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+                    បន្ថែមឈ្មោះសិស្សថ្មី
+                </h3>
+                <button onclick="closeModal('add-student-modal')" class="liquid-btn text-slate-500 hover:text-slate-800 p-1 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">គោត្តនាម និងនាមសិស្ស</label>
+                    <input type="text" id="new-student-name" placeholder="ឧទាហរណ៍៖ សុខ ដារ៉ា" class="w-full bg-white/85 border border-white rounded-2xl px-3.5 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ភេទ</label>
+                    <select id="new-student-gender" class="w-full bg-white/85 border border-white rounded-2xl px-3.5 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ប្រុស">ប្រុស</option>
+                        <option value="ស្រី">ស្រី</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="closeModal('add-student-modal')" class="liquid-btn px-4 py-2 rounded-2xl text-sm font-semibold text-slate-700 bg-white/60 hover:bg-white">បោះបង់</button>
+                <button onclick="confirmAddStudent()" class="liquid-btn px-5 py-2 rounded-2xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md">បន្ថែមសិស្ស</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Settings Modal -->
+    <div id="subject-settings-modal" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="glass-panel animate-float-in rounded-[28px] max-w-2xl w-full p-6 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-white/70">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5 text-blue-600"></i>
+                    កំណត់មុខវិជ្ជា និងពិន្ទុអតិបរមា (ថ្នាក់ទី 10G)
+                </h3>
+                <button onclick="closeModal('subject-settings-modal')" class="liquid-btn text-slate-500 hover:text-slate-800 p-1 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">អ្នកអាចកែប្រែឈ្មោះមុខវិជ្ជា ឬពិន្ទុអតិបរមា (Max Score) ដើម្បីគណនាមធ្យមភាគបានត្រឹមត្រូវ។</p>
+            <div id="subject-settings-list" class="mt-4 space-y-2.5 overflow-y-auto flex-1 pr-2">
+                <!-- Populated by JS -->
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/70 flex justify-between items-center">
+                <button onclick="resetDefaultSubjects()" class="liquid-btn text-xs text-rose-600 hover:underline font-semibold px-2 py-1 rounded-xl">កំណត់ទៅលំនាំដើមវិញ</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('subject-settings-modal')" class="liquid-btn px-4 py-2 rounded-2xl text-sm font-semibold text-slate-700 bg-white/60 hover:bg-white">បិទ</button>
+                    <button onclick="saveSubjectSettings()" class="liquid-btn px-5 py-2 rounded-2xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-md">រក្សាទុកការកំណត់</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Sheets Export Modal -->
+    <div id="google-sheet-modal" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+        <div class="glass-panel animate-float-in rounded-[28px] max-w-lg w-full p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-white/70">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                    ទាញយក និងបញ្ចូលទៅកាន់ Google Sheets
+                </h3>
+                <button onclick="closeModal('google-sheet-modal')" class="liquid-btn text-slate-500 hover:text-slate-800 p-1 rounded-full">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-4 text-sm text-slate-700">
+                <p>អ្នកអាចនាំយកតារាងពិន្ទុខែ <strong id="gs-month-name" class="text-blue-700">មករា</strong> ទៅកាន់ Google Sheets តាមវិធីងាយៗខាងក្រោម៖</p>
+                
+                <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4">
+                    <h4 class="font-bold text-emerald-900 mb-1">វិធីទី ១៖ ចម្លងដោយផ្ទាល់ (លឿនបំផុត)</h4>
+                    <p class="text-xs text-emerald-800 mb-3">ចុចប៊ូតុងខាងក្រោមដើម្បីចម្លងតារាងពិន្ទុ រួចបើក Google Sheets ថ្មី ហើយចុច <strong>Ctrl + V (Paste)</strong> ជាការស្រេច!</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyTableForGoogleSheets()" class="liquid-btn bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-2xl text-xs flex items-center gap-1.5 shadow">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>ចម្លងតារាងពិន្ទុ (Copy Table)</span>
+                        </button>
+                        <a href="https://sheets.new" target="_blank" class="liquid-btn bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-semibold px-4 py-2 rounded-2xl text-xs flex items-center gap-1.5">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                            <span>បើក Google Sheets ថ្មី</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-4">
+                    <h4 class="font-bold text-blue-900 mb-1">វិធីទី ២៖ ទាញយកជាឯកសារ CSV / Excel</h4>
+                    <p class="text-xs text-blue-800 mb-3">ទាញយកឯកសារ CSV ដែលគាំទ្រអក្សរខ្មែរ (UTF-8) សម្រាប់ Import ចូល Google Drive / Sheets។</p>
+                    <button onclick="downloadCSVForGoogleSheets()" class="liquid-btn bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-2xl text-xs flex items-center gap-1.5 shadow">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ទាញយកឯកសារ (.CSV)</span>
+                    </button>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="closeModal('google-sheet-modal')" class="liquid-btn px-4 py-2 rounded-2xl text-sm font-semibold bg-white/80 hover:bg-white text-slate-800">បិទ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DEFAULT DATA (49 STUDENTS, 12 SUBJECTS, MONTHS)
+        // ==========================================
+        const STORAGE_KEY = 'baphnom_10g_score_system_v4';
+
+        const INITIAL_STUDENTS = [
+            { id: 's11834', code: '11834', name: 'ណាង ពិសិដ្ឋ', gender: 'ប្រុស' },
+            { id: 's11835', code: '11835', name: 'ឃីម រ៉ាវីត', gender: 'ប្រុស' },
+            { id: 's11836', code: '11836', name: 'ចាន់ សុខគា', gender: 'ស្រី' },
+            { id: 's11837', code: '11837', name: 'ឆុន នីហ្សា', gender: 'ស្រី' },
+            { id: 's11838', code: '11838', name: 'ឆៃ ភារិទ្ធ', gender: 'ប្រុស' },
+            { id: 's11839', code: '11839', name: 'ជួន នារតី', gender: 'ស្រី' },
+            { id: 's11840', code: '11840', name: 'ឈាប ផានិត', gender: 'ប្រុស' },
+            { id: 's11841', code: '11841', name: 'ឈិន វាសនា', gender: 'ប្រុស' },
+            { id: 's11842', code: '11842', name: 'ឈិន វិច្ឆិកា', gender: 'ស្រី' },
+            { id: 's11843', code: '11843', name: 'ដេត វ៉ាយុ', gender: 'ប្រុស' },
+            { id: 's11844', code: '11844', name: 'ណាត សំណាង', gender: 'ប្រុស' },
+            { id: 's11845', code: '11845', name: 'តន សុវណ្ណគុណ', gender: 'ប្រុស' },
+            { id: 's11846', code: '11846', name: 'នៅ វណ្ណថា', gender: 'ប្រុស' },
+            { id: 's11847', code: '11847', name: 'នៅវណ្ណថេត', gender: 'ប្រុស' },
+            { id: 's11848', code: '11848', name: 'ឆុន សុខរក្សា', gender: 'ប្រុស' },
+            { id: 's11849', code: '11849', name: 'ប៊ី ថាវីឧត្ដម', gender: 'ប្រុស' },
+            { id: 's11850', code: '11850', name: 'ប៊ី សុពិសី', gender: 'ស្រី' },
+            { id: 's11851', code: '11851', name: 'ប៊ុណ្ណី ឧត្តមមុនី', gender: 'ប្រុស' },
+            { id: 's11852', code: '11852', name: 'ផាន រ៉ាភូ', gender: 'ប្រុស' },
+            { id: 's11853', code: '11853', name: 'ភី វិឆៃ', gender: 'ប្រុស' },
+            { id: 's11854', code: '11854', name: 'ម៉ៅមឿន ណាលីហ្សា', gender: 'ស្រី' },
+            { id: 's11855', code: '11855', name: 'មាន វណ្ណដា', gender: 'ប្រុស' },
+            { id: 's11856', code: '11856', name: 'មួន វណ្ណា', gender: 'ប្រុស' },
+            { id: 's11857', code: '11857', name: 'មឿន ស៊ីហួយ', gender: 'ស្រី' },
+            { id: 's11858', code: '11858', name: 'មោគ សុភី', gender: 'ស្រី' },
+            { id: 's11859', code: '11859', name: 'រ៉ា លីដា', gender: 'ស្រី' },
+            { id: 's11860', code: '11860', name: 'រ៉ាន់ កញ្ញា', gender: 'ស្រី' },
+            { id: 's11861', code: '11861', name: 'រិន វិសាល', gender: 'ប្រុស' },
+            { id: 's11862', code: '11862', name: 'រិន អេលីន', gender: 'ស្រី' },
+            { id: 's11863', code: '11863', name: 'រឹម ស៊ីណា', gender: 'ស្រី' },
+            { id: 's11864', code: '11864', name: 'រឿន លីហេង', gender: 'ប្រុស' },
+            { id: 's11865', code: '11865', name: 'វៃ វិរៈ', gender: 'ប្រុស' },
+            { id: 's11866', code: '11866', name: 'សន សម្បត្តិ', gender: 'ប្រុស' },
+            { id: 's11867', code: '11867', name: 'សាន សៀវម៉េង', gender: 'ប្រុស' },
+            { id: 's11868', code: '11868', name: 'សាម៉ន សានា', gender: 'ស្រី' },
+            { id: 's11869', code: '11869', name: 'សុខ សួស្ដី', gender: 'ប្រុស' },
+            { id: 's11870', code: '11870', name: 'សុខ ស្រីពេជ្រ', gender: 'ស្រី' },
+            { id: 's11871', code: '11871', name: 'សុង ចិត្រា', gender: 'ប្រុស' },
+            { id: 's11872', code: '11872', name: 'សុន នីកូ', gender: 'ប្រុស' },
+            { id: 's11873', code: '11873', name: 'សុភ័ក្រ សំរិទ្ធសច្ចៈ', gender: 'ប្រុស' },
+            { id: 's11874', code: '11874', name: 'សំអាត សម្បត្តិ', gender: 'ប្រុស' },
+            { id: 's11875', code: '11875', name: 'ហួន សាវន', gender: 'ប្រុស' },
+            { id: 's11876', code: '11876', name: 'ឡា វឌ្ឍនា', gender: 'ប្រុស' },
+            { id: 's11877', code: '11877', name: 'ឡាក់សំណាង', gender: 'ប្រុស' },
+            { id: 's11878', code: '11878', name: 'អង ដេវីត', gender: 'ប្រុស' },
+            { id: 's11879', code: '11879', name: 'អ៊ុត ចាន់ស៊ីណា', gender: 'ស្រី' },
+            { id: 's11880', code: '11880', name: 'អ៊ូ ដារិត', gender: 'ប្រុស' },
+            { id: 's11881', code: '11881', name: 'អាង ស៊ុនជី', gender: 'ប្រុស' },
+            { id: 's11882', code: '11882', name: 'អុល សិត្សា', gender: 'ប្រុស' }
+        ];
+
+        const DEFAULT_SUBJECTS = [
+            { id: 'khmer', name: 'ភាសាខ្មែរ', short: 'ខ្មែរ', max: 100, icon: 'book-open', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLpWtrKu_dHZujSA00VToqpA_GxAyr52xjzyktBwc9Vw&s=10', color: 'from-blue-500 to-indigo-600' },
+            { id: 'math', name: 'គណិតវិទ្យា', short: 'គណិត', max: 125, icon: 'calculator', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdd3ia4HTmrrEbKtfNXRGiQ9jxRW1xPZ6OBgTr9DfDww&s=10', color: 'from-violet-500 to-purple-600' },
+            { id: 'physics', name: 'រូបវិទ្យា', short: 'រូប', max: 75, icon: 'atom', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvoRx8ATkclHQJMH9JfCxTYAhJSyMAai3SgCsAcHe4zA&s=10', color: 'from-cyan-500 to-blue-600' },
+            { id: 'morality', name: 'សីលធម៌-ពលរដ្ឋ', short: 'សីលធម៌', max: 50, icon: 'scale', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnoFWCIVw3UwVSaNwNo8NJd5_GYXW3eIC0AGYpOLabpA&s', color: 'from-emerald-500 to-teal-600' },
+            { id: 'home_econ', name: 'គេហ/សេដ្ឋកិច្ច', short: 'គេហ/សេដ្ឋ', max: 50, icon: 'briefcase', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSK-wgWnuR8c83pt4J7msVX23RNtIixbN5FkfESUsegw&s', color: 'from-amber-500 to-orange-600' },
+            { id: 'chemistry', name: 'គីមីវិទ្យា', short: 'គីមី', max: 75, icon: 'flask-conical', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7ikA_mupu-COUX4quInySuMrvVE1XeCui0zkUd2IXGQ&s=10', color: 'from-fuchsia-500 to-pink-600' },
+            { id: 'geography', name: 'ភូមិវិទ្យា', short: 'ភូមិ', max: 50, icon: 'globe', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGDgt9A5niRQr3_TooU3WMUXN5z-3M1OcqSmc81sRT5g&s=10', color: 'from-sky-500 to-cyan-600' },
+            { id: 'history', name: 'ប្រវត្តិវិទ្យា', short: 'ប្រវត្តិ', max: 50, icon: 'landmark', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdIqxxP-i6OnbNBELGO8BJT84Od-usN-za_kowL9Epug&s=10', color: 'from-rose-500 to-red-600' },
+            { id: 'english', name: 'អង់គ្លេស', short: 'អង់គ្លេស', max: 50, icon: 'languages', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRC15OX-FceRXjckxTyHMOOEspFnJjfBHvSQUgNKIW4pg&s=10', color: 'from-indigo-500 to-blue-700' },
+            { id: 'sports', name: 'កីឡា', short: 'កីឡា', max: 50, icon: 'trophy', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQggK81EGLKCvkeMriC1EtUD0IExVMkDO9jjhyYGAjEfg&s=10', color: 'from-lime-500 to-green-600' },
+            { id: 'agriculture', name: 'កសិកម្ម', short: 'កសិកម្ម', max: 50, icon: 'sprout', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRS2YHrKK_uMFLSpHwpkZmpCpzC7NYEpvSDaIa0jV2VmA&s=10', color: 'from-green-500 to-emerald-700' },
+            { id: 'earth', name: 'ផែនដី', short: 'ផែនដី', max: 50, icon: 'globe-2', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRF4ktZSXPpxvCN0qE_kerwC1Nx3wxS0vJ5pq7BtwkXgg&s=10', color: 'from-cyan-500 to-emerald-600' },
+            { id: 'computer', name: 'កុំព្យូទ័រ', short: 'កុំព្យូទ័រ', max: 50, icon: 'monitor', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO78CZdnHWL6pMiwVBiX2s38-pQ6L1SSRIEGwPf4eVvw&s=10', color: 'from-slate-600 to-blue-700' },
+            { id: 'cgc', name: 'កម្មវិធីសិក្សាថ្មី/មគ្គុទ្ទេសក៍(CGC)', short: 'CGC', max: 50, icon: 'compass', logoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmRh81728eDKEGOQ5SgGM8eONVgp5Be2zTG_TTXrnOKg&s', color: 'from-teal-500 to-cyan-700' }
+        ];
+
+        const MONTHS = [
+            { id: 'oct', name: 'តុលា' },
+            { id: 'nov', name: 'វិច្ឆិកា' },
+            { id: 'dec', name: 'ធ្នូ' },
+            { id: 'jan', name: 'មករា' },
+            { id: 'feb', name: 'កុម្ភៈ' },
+            { id: 'sem1', name: 'ឆមាសទី១' },
+            { id: 'mar', name: 'មីនា' },
+            { id: 'apr_may', name: 'មេសា-ឧសភា' },
+            { id: 'jun', name: 'មិថុនា' },
+            { id: 'jul', name: 'កក្កដា' },
+            { id: 'sem2', name: 'ឆមាសទី២' },
+            { id: 'annual', name: 'ប្រចាំឆ្នាំ' }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & STORAGE MANAGEMENT
+        // ==========================================
+        let appState = {
+            students: [],
+            subjects: [],
+            scores: {}, // { [monthId]: { [studentId]: { [subjectId]: number } } }
+            customMaxScores: {}, // { [monthId]: { [subjectId]: number } }
+            currentMonth: 'jan',
+            currentSubject: 'khmer',
+            academicYear: '២០២៦ - ២០២៧',
+            logoDataUrl: null
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('baphnom_10g_score_system_v3');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+                    appState.subjects = Array.isArray(parsed.subjects) && parsed.subjects.length > 0
+                        ? parsed.subjects.map(savedSub => {
+                            const defSub = DEFAULT_SUBJECTS.find(d => d.id === savedSub.id);
+                            return defSub ? { ...defSub, ...savedSub, logoUrl: defSub.logoUrl } : savedSub;
+                        })
+                        : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+                    // Ensure newly added default subjects (like ផែនដី & កុំព្យូទ័រ) are automatically added without losing saved scores
+                    DEFAULT_SUBJECTS.forEach(defSub => {
+                        if (!appState.subjects.some(s => s.id === defSub.id)) {
+                            appState.subjects.push(JSON.parse(JSON.stringify(defSub)));
+                        }
+                    });
+                    appState.scores = parsed.scores || {};
+                    appState.customMaxScores = parsed.customMaxScores || {};
+                    appState.currentMonth = parsed.currentMonth || 'jan';
+                    appState.currentSubject = parsed.currentSubject || 'khmer';
+                    appState.academicYear = '២០២៦ - ២០២៧';
+                    appState.logoDataUrl = parsed.logoDataUrl || null;
+                } else {
+                    appState.students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+                    appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+                }
+                saveState();
+            } catch (err) {
+                console.error('Error loading saved state:', err);
+                appState.students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+                appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const badge = document.getElementById('save-status-badge');
+                if (badge) {
+                    badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> បានរក្សាទុករួចរាល់`;
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                console.error('Error saving state:', err);
+                showToast('មិនអាចរក្សាទុកទិន្នន័យបានទេ (អង្គចងចាំពេញ)', 'error');
+            }
+        }
+
+        function getEffectiveMaxScore(subjectId) {
+            const monthMaxMap = appState.customMaxScores?.[appState.currentMonth];
+            if (monthMaxMap && monthMaxMap[subjectId] !== undefined && !isNaN(monthMaxMap[subjectId])) {
+                return parseFloat(monthMaxMap[subjectId]);
+            }
+            const sub = appState.subjects.find(s => s.id === subjectId);
+            return sub ? parseFloat(sub.max) : 100;
+        }
+
+        function updateCurrentSubjectMaxScore(rawVal) {
+            const activeSub = getActiveSubjectObj();
+            if (!activeSub) return;
+            const parsed = parseFloat(rawVal);
+            if (isNaN(parsed) || parsed <= 0) {
+                showToast('សូមបញ្ចូលពិន្ទុពេញឱ្យបានត្រឹមត្រូវ (> 0)', 'warning');
+                updateHeaderInfo();
+                return;
+            }
+            if (!appState.customMaxScores[appState.currentMonth]) {
+                appState.customMaxScores[appState.currentMonth] = {};
+            }
+            appState.customMaxScores[appState.currentMonth][activeSub.id] = parsed;
+            activeSub.max = parsed;
+            saveState();
+            updateHeaderInfo();
+            renderTable();
+            showToast(`បានកំណត់ពិន្ទុពេញមុខវិជ្ជា ${activeSub.name} = ${parsed}`);
+        }
+
+        // ==========================================
+        // 2.5 SUBJECT ENTRY GATE & LIQUID RIPPLE
+        // ==========================================
+        function getSubjectLogoUrl(sub) {
+            if (sub && sub.logoUrl) return sub.logoUrl;
+            const def = DEFAULT_SUBJECTS.find(d => d.id === sub?.id);
+            return def ? def.logoUrl : '';
+        }
+
+        function renderEntrySubjectGrid() {
+            const grid = document.getElementById('entry-subject-grid');
+            if (!grid) return;
+
+            grid.innerHTML = appState.subjects.map(sub => {
+                const logoSrc = getSubjectLogoUrl(sub);
+                return `
+                <button onclick="enterWorkspaceWithSubject('${sub.id}')"
+                    class="liquid-btn glass-card hover:bg-white/95 rounded-2xl p-3.5 sm:p-4 text-left flex items-center gap-3 group border border-white/90 shadow-sm">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 flex items-center justify-center shrink-0 shadow-md border border-slate-200/70 overflow-hidden group-hover:scale-105 transition-transform">
+                        ${logoSrc ? `
+                            <img src="${logoSrc}" alt="${sub.name}" class="w-full h-full object-cover rounded-xl"
+                                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <div class="hidden w-full h-full rounded-xl bg-gradient-to-br ${sub.color || 'from-blue-500 to-indigo-600'} text-white flex items-center justify-center">
+                                <i data-lucide="${sub.icon || 'book-open'}" class="w-5 h-5"></i>
+                            </div>
+                        ` : `
+                            <div class="w-full h-full rounded-xl bg-gradient-to-br ${sub.color || 'from-blue-500 to-indigo-600'} text-white flex items-center justify-center">
+                                <i data-lucide="${sub.icon || 'book-open'}" class="w-5 h-5"></i>
+                            </div>
+                        `}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-bold text-xs sm:text-sm text-slate-900 leading-snug line-clamp-2">${sub.name}</div>
+                        <div class="text-[11px] text-slate-500 font-medium mt-0.5">ពិន្ទុពេញ៖ ${getEffectiveMaxScore(sub.id)}</div>
+                    </div>
+                </button>
+            `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function enterWorkspaceWithSubject(subjectId) {
+            appState.currentSubject = subjectId;
+            saveState();
+            const gate = document.getElementById('subject-entry-gate');
+            if (gate) {
+                gate.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => gate.classList.add('hidden'), 260);
+            }
+            updateHeaderInfo();
+            renderTable();
+            const activeSub = getActiveSubjectObj();
+            showToast(activeSub ? `បានចូលស្រង់ពិន្ទុមុខវិជ្ជា៖ ${activeSub.name}` : 'បានចូលតារាងបូកសរុបគ្រប់មុខវិជ្ជា');
+            setTimeout(() => startSubjectGuideTour(false), 320);
+        }
+
+        // ==========================================
+        // 2.6 INTERACTIVE GUIDED TOUR PER SUBJECT ENTRY
+        // ==========================================
+        let tourStepIndex = 0;
+        let currentHighlightedEl = null;
+
+        function getTourSteps() {
+            const activeSub = getActiveSubjectObj();
+            const subLabel = activeSub ? `មុខវិជ្ជា ${activeSub.name}` : 'តារាងបូកសរុបគ្រប់មុខវិជ្ជា';
+            const steps = [
+                {
+                    targetId: 'active-mode-badge',
+                    title: `កំពុងស្រង់៖ ${subLabel}`,
+                    desc: `ផ្ទាំងនេះបង្ហាញតែ${subLabel}ប៉ុណ្ណោះ ដើម្បីកុំឱ្យច្រឡំមុខវិជ្ជាផ្សេង។ រាល់ការវាយពិន្ទុត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ។`
+                },
+                {
+                    targetId: 'direct-max-score-box',
+                    title: 'ប៊ូតុង / ប្រអប់ «ពិន្ទុពេញ (Max)»',
+                    desc: 'លោកគ្រូ-អ្នកគ្រូអាចកំណត់ពិន្ទុពេញរបស់មុខវិជ្ជា (ឧ. 50, 75, 100 ឬ 125) ដោយផ្ទាល់នៅទីនេះ។ និទ្ទេស និងជាប់/ធ្លាក់ នឹងគណនាតាមពិន្ទុពេញថ្មីភ្លាមៗ។'
+                },
+                {
+                    targetId: 'month-tabs',
+                    title: 'ផ្ទាំងជ្រើសរើសខែ / ឆមាស',
+                    desc: 'ចុចលើខែនីមួយៗ (តុលា ដល់ កក្កដា, ឆមាសទី១, ឆមាសទី២, ប្រចាំឆ្នាំ) ដើម្បីស្រង់ពិន្ទុដាច់ដោយឡែកពីគ្នាដោយមិនបាត់បង់។'
+                },
+                {
+                    targetId: 'score-table-wrapper',
+                    title: 'តារាងបញ្ចូលពិន្ទុសិស្ស (៥០ នាក់)',
+                    desc: 'ចុចវាយពិន្ទុក្នុងជួរឈរពិន្ទុរបស់សិស្សម្នាក់ៗ ហើយអាចប្រើ Enter ឬព្រួញ (↑ ↓ ← →) ដើម្បីរំកិលប្រអប់លឿនដូច Excel។ និទ្ទេស និងចំណាត់ថ្នាក់គណនាស្វ័យប្រវត្តិ។'
+                },
+                {
+                    targetId: 'save-image-btn',
+                    title: 'ប៊ូតុង «រក្សាទុកជារូបភាព»',
+                    desc: 'ចុចដើម្បីថតយកតារាងពិន្ទុពេញលេញទាំងក្បាលលិខិត និងហត្ថលេខា ចេញជារូបភាព PNG ច្បាស់ល្អសម្រាប់ផ្ញើចូល Telegram ឬ Messenger។'
+                },
+                {
+                    targetId: 'export-excel-btn',
+                    title: 'ប៊ូតុង «Excel»',
+                    desc: 'ទាញយកតារាងពិន្ទុមុខវិជ្ជាដែលបានជ្រើសរើស ជាឯកសារ .xlsx ដែលមានក្រឡាតារាងស្អាត និងភ្ជាប់រូបមន្តគណនា (និទ្ទេស, ចំណាត់ថ្នាក់, មធ្យមថ្នាក់) ស្រាប់។'
+                },
+                {
+                    targetId: 'export-word-btn',
+                    title: 'ប៊ូតុង «Word» និង «ព្រីន»',
+                    desc: 'ទាញយកជាឯកសារ Word (.doc) មានទម្រង់ក្បាលលិខិត និងហត្ថលេខាដូចក្នុងវេបសាយ ឬចុច «ព្រីន» ដើម្បីបោះពុម្ពក្រដាស A4 ផ្តេក។'
+                },
+                {
+                    targetId: 'export-sheets-btn',
+                    title: 'ប៊ូតុង «Google Sheets» និង «ប្តូរមុខវិជ្ជា»',
+                    desc: 'ប្រើ «Google Sheets» ដើម្បីចម្លងតារាង (Copy & Paste) ឬទាញយក .CSV ចូល Google Sheets ហើយចុច «ប្តូរមុខវិជ្ជា» នៅពេលចង់ប្តូរទៅមុខវិជ្ជាផ្សេង។'
+                }
+            ];
+            return steps.filter(s => {
+                const el = document.getElementById(s.targetId);
+                return el && el.offsetParent !== null;
+            });
+        }
+
+        function startSubjectGuideTour(forceShow = false) {
+            const seenKey = 'baphnom_10g_tour_seen_v1';
+            if (!forceShow && localStorage.getItem(seenKey) === '1') return;
+
+            const steps = getTourSteps();
+            if (steps.length === 0) return;
+
+            tourStepIndex = 0;
+            document.getElementById('guided-tour-backdrop').classList.remove('hidden');
+            document.getElementById('guided-tour-popover').classList.remove('hidden');
+            renderTourStep();
+        }
+
+        function clearTourHighlight() {
+            if (currentHighlightedEl) {
+                currentHighlightedEl.classList.remove('tour-highlight');
+                currentHighlightedEl = null;
+            }
+        }
+
+        function renderTourStep() {
+            const steps = getTourSteps();
+            if (steps.length === 0 || tourStepIndex < 0 || tourStepIndex >= steps.length) {
+                closeGuidedTour();
+                return;
+            }
+
+            clearTourHighlight();
+            const step = steps[tourStepIndex];
+            const targetEl = document.getElementById(step.targetId);
+            const popover = document.getElementById('guided-tour-popover');
+
+            document.getElementById('tour-step-badge').textContent = `${tourStepIndex + 1} / ${steps.length}`;
+            document.getElementById('tour-step-title').textContent = step.title;
+            document.getElementById('tour-step-desc').textContent = step.desc;
+
+            const prevBtn = document.getElementById('tour-prev-btn');
+            const nextBtn = document.getElementById('tour-next-btn');
+            prevBtn.disabled = tourStepIndex === 0;
+            prevBtn.classList.toggle('opacity-40', tourStepIndex === 0);
+            nextBtn.textContent = tourStepIndex === steps.length - 1 ? 'យល់ព្រម / បញ្ចប់' : 'បន្ទាប់';
+
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                targetEl.classList.add('tour-highlight');
+                currentHighlightedEl = targetEl;
+
+                const rect = targetEl.getBoundingClientRect();
+                const popWidth = Math.min(384, window.innerWidth - 32);
+                const popHeight = 220;
+
+                let left = rect.left + (rect.width / 2) - (popWidth / 2);
+                left = Math.max(16, Math.min(left, window.innerWidth - popWidth - 16));
+
+                let top = rect.bottom + 14;
+                if (top + popHeight > window.innerHeight - 16) {
+                    top = Math.max(16, rect.top - popHeight - 14);
+                }
+
+                popover.style.left = `${left}px`;
+                popover.style.top = `${top}px`;
+                popover.style.width = `${popWidth}px`;
+            } else {
+                popover.style.left = '50%';
+                popover.style.top = '50%';
+                popover.style.transform = 'translate(-50%, -50%)';
+            }
+
+            lucide.createIcons();
+        }
+
+        function nextTourStep() {
+            const steps = getTourSteps();
+            if (tourStepIndex >= steps.length - 1) {
+                closeGuidedTour();
+            } else {
+                tourStepIndex += 1;
+                renderTourStep();
+            }
+        }
+
+        function prevTourStep() {
+            if (tourStepIndex > 0) {
+                tourStepIndex -= 1;
+                renderTourStep();
+            }
+        }
+
+        function closeGuidedTour() {
+            clearTourHighlight();
+            localStorage.setItem('baphnom_10g_tour_seen_v1', '1');
+            document.getElementById('guided-tour-backdrop').classList.add('hidden');
+            document.getElementById('guided-tour-popover').classList.add('hidden');
+        }
+
+        function openSubjectEntryGate() {
+            closeGuidedTour();
+            renderEntrySubjectGrid();
+            const gate = document.getElementById('subject-entry-gate');
+            if (gate) {
+                gate.classList.remove('hidden', 'pointer-events-none');
+                requestAnimationFrame(() => gate.classList.remove('opacity-0'));
+            }
+        }
+
+        function initLiquidRipples() {
+            document.addEventListener('pointerdown', (e) => {
+                const tgWrap = document.getElementById('telegram-send-dropdown-wrap');
+                const tgMenu = document.getElementById('telegram-options-menu');
+                if (tgWrap && tgMenu && !tgWrap.contains(e.target)) {
+                    tgMenu.classList.add('hidden');
+                }
+
+                const btn = e.target.closest('.liquid-btn');
+                if (!btn) return;
+                const rect = btn.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const ripple = document.createElement('span');
+                ripple.className = 'water-ripple';
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                btn.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 700);
+            });
+        }
+
+        function toggleTelegramMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('telegram-options-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        // ==========================================
+        // 3. USER INTERACTIONS & STUDENT MANAGEMENT
+        // ==========================================
+        function handleScoreChange(studentId, subjectId, rawValue, maxScore) {
+            if (!appState.scores[appState.currentMonth]) {
+                appState.scores[appState.currentMonth] = {};
+            }
+            if (!appState.scores[appState.currentMonth][studentId]) {
+                appState.scores[appState.currentMonth][studentId] = {};
+            }
+
+            if (rawValue === '' || rawValue === null) {
+                delete appState.scores[appState.currentMonth][studentId][subjectId];
+            } else {
+                let num = parseFloat(rawValue);
+                if (isNaN(num) || num < 0) num = 0;
+                if (num > maxScore) {
+                    showToast(`ពិន្ទុមិនអាចលើសពីពិន្ទុពេញ (${maxScore}) ទេ!`, 'warning');
+                    num = maxScore;
+                }
+                appState.scores[appState.currentMonth][studentId][subjectId] = num;
+            }
+
+            saveState();
+            renderTable();
+        }
+
+        function handleGridNavigation(event, row, col) {
+            let targetRow = row;
+            let targetCol = col;
+
+            if (event.key === 'Enter' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                targetRow = row + 1;
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                targetRow = row - 1;
+            } else if (event.key === 'ArrowRight' && event.target.selectionStart === event.target.value.length) {
+                targetCol = col + 1;
+            } else if (event.key === 'ArrowLeft' && event.target.selectionStart === 0) {
+                targetCol = col - 1;
+            } else {
+                return;
+            }
+
+            const nextInput = document.querySelector(`input.score-input[data-row="${targetRow}"][data-col="${targetCol}"]`);
+            if (nextInput) {
+                nextInput.focus();
+                nextInput.select();
+            }
+        }
+
+        function filterStudents() {
+            renderTable();
+        }
+
+        function updateStudentName(studentId, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed) {
+                renderTable();
+                return;
+            }
+            const stu = appState.students.find(s => s.id === studentId);
+            if (stu) {
+                stu.name = trimmed;
+                saveState();
+                showToast('បានកែប្រែឈ្មោះសិស្សរួចរាល់');
+            }
+        }
+
+        function toggleGender(studentId) {
+            const stu = appState.students.find(s => s.id === studentId);
+            if (stu) {
+                stu.gender = stu.gender === 'ប្រុស' ? 'ស្រី' : 'ប្រុស';
+                saveState();
+                renderTable();
+            }
+        }
+
+        function openAddStudentModal() {
+            document.getElementById('new-student-name').value = '';
+            document.getElementById('add-student-modal').classList.remove('hidden');
+        }
+
+        function confirmAddStudent() {
+            const nameInput = document.getElementById('new-student-name');
+            const genderSelect = document.getElementById('new-student-gender');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('សូមបញ្ចូលឈ្មោះសិស្ស!', 'warning');
+                return;
+            }
+            const nextCodeNum = appState.students.reduce((max, s) => {
+                const n = parseInt(s.code || '0', 10);
+                return !isNaN(n) && n > max ? n : max;
+            }, 11882) + 1;
+            appState.students.push({
+                id: 's_' + Date.now(),
+                code: String(nextCodeNum),
+                name: name,
+                gender: genderSelect.value
+            });
+            saveState();
+            closeModal('add-student-modal');
+            updateHeaderInfo();
+            renderTable();
+            showToast(`បានបន្ថែមសិស្ស៖ ${name}`);
+        }
+
+        function deleteStudent(studentId) {
+            const idx = appState.students.findIndex(s => s.id === studentId);
+            if (idx === -1) return;
+            const removedName = appState.students[idx].name;
+            appState.students.splice(idx, 1);
+            saveState();
+            updateHeaderInfo();
+            renderTable();
+            showToast(`បានលុបឈ្មោះ៖ ${removedName}`);
+        }
+
+        function openSubjectSettingsModal() {
+            const list = document.getElementById('subject-settings-list');
+            list.innerHTML = appState.subjects.map((sub, i) => `
+                <div class="flex items-center justify-between gap-3 bg-white/80 p-3 rounded-2xl border border-white">
+                    <div class="flex-1">
+                        <label class="text-[11px] font-semibold text-slate-500">ឈ្មោះមុខវិជ្ជា</label>
+                        <input type="text" data-sub-idx="${i}" data-field="name" value="${sub.name}"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-sm font-bold text-slate-900">
+                    </div>
+                    <div class="w-24">
+                        <label class="text-[11px] font-semibold text-slate-500">ពិន្ទុពេញ</label>
+                        <input type="number" min="1" max="1000" data-sub-idx="${i}" data-field="max" value="${getEffectiveMaxScore(sub.id)}"
+                            class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-sm font-bold text-center text-blue-900">
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('subject-settings-modal').classList.remove('hidden');
+        }
+
+        function saveSubjectSettings() {
+            const inputs = document.querySelectorAll('#subject-settings-list input');
+            if (!appState.customMaxScores[appState.currentMonth]) {
+                appState.customMaxScores[appState.currentMonth] = {};
+            }
+            inputs.forEach(inp => {
+                const idx = parseInt(inp.dataset.subIdx, 10);
+                const field = inp.dataset.field;
+                if (field === 'name' && inp.value.trim()) {
+                    appState.subjects[idx].name = inp.value.trim();
+                } else if (field === 'max') {
+                    const val = parseFloat(inp.value);
+                    if (!isNaN(val) && val > 0) {
+                        appState.subjects[idx].max = val;
+                        appState.customMaxScores[appState.currentMonth][appState.subjects[idx].id] = val;
+                    }
+                }
+            });
+            saveState();
+            closeModal('subject-settings-modal');
+            renderEntrySubjectGrid();
+            updateHeaderInfo();
+            renderTable();
+            showToast('បានរក្សាទុកការកំណត់មុខវិជ្ជារួចរាល់');
+        }
+
+        function resetDefaultSubjects() {
+            appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+            appState.customMaxScores = {};
+            saveState();
+            openSubjectSettingsModal();
+            renderEntrySubjectGrid();
+            updateHeaderInfo();
+            renderTable();
+            showToast('បានកំណត់មុខវិជ្ជាទៅលំនាំដើមវិញ');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // ==========================================
+        // 4. LOGO UPLOAD & IMAGE / EXCEL / WORD / GOOGLE SHEETS EXPORT
+        // ==========================================
+        function handleLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                appState.logoDataUrl = e.target.result;
+                saveState();
+                updateHeaderInfo();
+                showToast('បានបញ្ចូល Logo ក្រសួងអប់រំរួចរាល់');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeLogo() {
+            appState.logoDataUrl = null;
+            const input = document.getElementById('logo-upload');
+            if (input) input.value = '';
+            saveState();
+            updateHeaderInfo();
+            showToast('បានដក Logo ចេញរួចរាល់');
+        }
+
+        async function exportToImage() {
+            const target = document.getElementById('printable-area');
+            if (!target || typeof html2canvas === 'undefined') {
+                showToast('មិនអាចបង្កើតរូបភាពបានទេ សូមព្យាយាមម្តងទៀត');
+                return;
+            }
+            showToast('កំពុងរៀបចំរក្សាទុកតារាងពិន្ទុជារូបភាព...');
+
+            const tableWrapper = target.querySelector('.table-container');
+            const noPrintEls = target.querySelectorAll('.no-print');
+            const origMaxHeight = tableWrapper ? tableWrapper.style.maxHeight : '';
+            const origOverflow = tableWrapper ? tableWrapper.style.overflow : '';
+
+            if (tableWrapper) {
+                tableWrapper.style.maxHeight = 'none';
+                tableWrapper.style.overflow = 'visible';
+            }
+            noPrintEls.forEach(el => el.style.display = 'none');
+
+            try {
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false
+                });
+                const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+                const activeSub = getActiveSubjectObj();
+                const subLabel = activeSub ? activeSub.name : 'គ្រប់មុខវិជ្ជា';
+                const link = document.createElement('a');
+                link.download = `ពិន្ទុ_10G_${subLabel}_${monthObj ? monthObj.name : ''}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('បានរក្សាទុកតារាងពិន្ទុជារូបភាពរួចរាល់!');
+            } catch (err) {
+                console.error(err);
+                showToast('មានបញ្ហាក្នុងការបង្កើតរូបភាព');
+            } finally {
+                if (tableWrapper) {
+                    tableWrapper.style.maxHeight = origMaxHeight;
+                    tableWrapper.style.overflow = origOverflow;
+                }
+                noPrintEls.forEach(el => el.style.display = '');
+            }
+        }
+
+        function exportToExcel() {
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const monthName = monthObj ? monthObj.name : '';
+            const activeSub = getActiveSubjectObj();
+            const results = calculateMonthResults();
+            const fileSubName = activeSub ? activeSub.name : 'គ្រប់មុខវិជ្ជា';
+            const fileName = `តារាងពិន្ទុ_10G_${fileSubName}_${monthName}.xlsx`;
+
+            // Use ExcelJS to generate real styled Excel borders, column widths, merged cells & live formulas
+            if (typeof ExcelJS !== 'undefined') {
+                showToast('កំពុងរៀបចំតារាង Excel និងរូបមន្តគណនា...');
+                const wb = new ExcelJS.Workbook();
+                const sheetName = (activeSub ? activeSub.short : '10G_All').slice(0, 30);
+                const ws = wb.addWorksheet(sheetName, {
+                    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+                });
+
+                const khFont = { name: 'Khmer OS Siemreap', size: 10 };
+                const khFontBold = { name: 'Khmer OS Siemreap', size: 10, bold: true };
+                const khMoulFont = { name: 'Khmer OS Muol Light', size: 11, bold: true };
+                const thinBorder = {
+                    top: { style: 'thin', color: { argb: 'FF1E293B' } },
+                    left: { style: 'thin', color: { argb: 'FF1E293B' } },
+                    bottom: { style: 'thin', color: { argb: 'FF1E293B' } },
+                    right: { style: 'thin', color: { argb: 'FF1E293B' } }
+                };
+
+                const totalCols = activeSub ? 8 : (appState.subjects.length + 8);
+                const lastColLetter = ws.getColumn(totalCols).letter;
+
+                // Administrative Header
+                ws.getCell('A1').value = 'ក្រសួងអប់រំ យុវជន និងកីឡា';
+                ws.getCell('A2').value = 'មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តព្រៃវែង';
+                ws.getCell('A3').value = 'វិទ្យាល័យបាភ្នំ';
+                ['A1', 'A2', 'A3'].forEach((ref, i) => {
+                    ws.getCell(ref).font = i === 0 ? khMoulFont : khFontBold;
+                });
+
+                const rightStartCol = activeSub ? 'E' : ws.getColumn(Math.max(5, totalCols - 3)).letter;
+                ws.mergeCells(`${rightStartCol}1:${lastColLetter}1`);
+                ws.mergeCells(`${rightStartCol}2:${lastColLetter}2`);
+                ws.getCell(`${rightStartCol}1`).value = 'ព្រះរាជាណាចក្រកម្ពុជា';
+                ws.getCell(`${rightStartCol}2`).value = 'ជាតិ សាសនា ព្រះមហាក្សត្រ';
+                [`${rightStartCol}1`, `${rightStartCol}2`].forEach(ref => {
+                    ws.getCell(ref).font = khMoulFont;
+                    ws.getCell(ref).alignment = { horizontal: 'center', vertical: 'middle' };
+                });
+
+                // Center Title
+                ws.mergeCells(`A5:${lastColLetter}5`);
+                ws.getCell('A5').value = `តារាងស្រង់ពិន្ទុ${activeSub ? `មុខវិជ្ជា ${activeSub.name}` : 'បូកសរុបគ្រប់មុខវិជ្ជា'} ប្រចាំខែ ${monthName}`;
+                ws.getCell('A5').font = { name: 'Khmer OS Muol Light', size: 12, bold: true, color: { argb: 'FF1E3A8A' } };
+                ws.getCell('A5').alignment = { horizontal: 'center', vertical: 'middle' };
+                ws.getRow(5).height = 24;
+
+                ws.mergeCells(`A6:${lastColLetter}6`);
+                ws.getCell('A6').value = `ថ្នាក់ទី 10G  •  ឆ្នាំសិក្សា ${appState.academicYear}`;
+                ws.getCell('A6').font = khFontBold;
+                ws.getCell('A6').alignment = { horizontal: 'center', vertical: 'middle' };
+
+                const headerRowIdx = 8;
+                const firstDataRow = 9;
+                const lastDataRow = firstDataRow + results.length - 1;
+
+                if (activeSub) {
+                    const effMax = getEffectiveMaxScore(activeSub.id);
+                    const headers = ['ល.រ', 'អត្តលេខ', 'គោត្តនាម និងនាម', 'ភេទ', `ពិន្ទុ ${activeSub.name} (${effMax})`, 'និទ្ទេស', 'ចំណាត់ថ្នាក់', 'ផ្សេងៗ'];
+                    const hRow = ws.getRow(headerRowIdx);
+                    hRow.values = headers;
+                    hRow.height = 28;
+                    hRow.eachCell(cell => {
+                        cell.font = { name: 'Khmer OS Siemreap', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+                        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+                        cell.border = thinBorder;
+                    });
+
+                    results.forEach((stu, idx) => {
+                        const rNum = firstDataRow + idx;
+                        const scoreVal = stu.scores[activeSub.id] !== undefined ? Number(stu.scores[activeSub.id]) : null;
+                        const row = ws.getRow(rNum);
+                        row.height = 21;
+
+                        row.getCell(1).value = stu.originalIndex;
+                        row.getCell(2).value = stu.code || '';
+                        row.getCell(3).value = stu.name;
+                        row.getCell(4).value = stu.gender;
+                        row.getCell(5).value = scoreVal;
+
+                        // Live Excel Formulas for Grade (F), Rank (G), and Pass/Fail Status (H)
+                        row.getCell(6).value = {
+                            formula: `IF(ISNUMBER(E${rNum}),IF(E${rNum}/${effMax}>=0.85,"A",IF(E${rNum}/${effMax}>=0.75,"B",IF(E${rNum}/${effMax}>=0.65,"C",IF(E${rNum}/${effMax}>=0.5,"D",IF(E${rNum}/${effMax}>=0.4,"E","F"))))),"-")`,
+                            result: stu.grade
+                        };
+                        row.getCell(7).value = {
+                            formula: `IF(ISNUMBER(E${rNum}),RANK(E${rNum},$E$${firstDataRow}:$E$${lastDataRow}),"-")`,
+                            result: stu.rank
+                        };
+                        row.getCell(8).value = {
+                            formula: `IF(ISNUMBER(E${rNum}),IF(E${rNum}>=${effMax / 2},"ជាប់","ធ្លាក់"),"-")`,
+                            result: !stu.hasAnyScore ? '-' : (stu.total >= (effMax / 2) ? 'ជាប់' : 'ធ្លាក់')
+                        };
+
+                        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                            cell.font = (colNumber === 3 || colNumber === 5 || colNumber === 7) ? khFontBold : khFont;
+                            cell.border = thinBorder;
+                            cell.alignment = {
+                                horizontal: colNumber === 3 ? 'left' : 'center',
+                                vertical: 'middle'
+                            };
+                            if (colNumber === 5) {
+                                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+                                cell.numFmt = '0.##';
+                            }
+                        });
+                    });
+
+                    // Summary Row with Live Formulas (AVERAGE, COUNTIF)
+                    const sumRowIdx = lastDataRow + 1;
+                    const sumRow = ws.getRow(sumRowIdx);
+                    sumRow.height = 24;
+                    sumRow.getCell(3).value = `សិស្សសរុប៖ ${results.length} នាក់ (ស្រី ${results.filter(s => s.gender === 'ស្រី').length} នាក់)`;
+                    sumRow.getCell(4).value = 'មធ្យមថ្នាក់៖';
+                    sumRow.getCell(5).value = { formula: `IFERROR(AVERAGE(E${firstDataRow}:E${lastDataRow}),0)` };
+                    sumRow.getCell(5).numFmt = '0.00';
+                    sumRow.getCell(6).value = { formula: `"ជាប់: "&COUNTIF(H${firstDataRow}:H${lastDataRow},"ជាប់")` };
+                    sumRow.getCell(8).value = { formula: `"ធ្លាក់: "&COUNTIF(H${firstDataRow}:H${lastDataRow},"ធ្លាក់")` };
+                    sumRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                        if (colNumber <= 8) {
+                            cell.font = khFontBold;
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                            cell.border = thinBorder;
+                            cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
+                        }
+                    });
+
+                    ws.columns = [
+                        { width: 7 },
+                        { width: 11 },
+                        { width: 28 },
+                        { width: 9 },
+                        { width: 22 },
+                        { width: 12 },
+                        { width: 14 },
+                        { width: 14 }
+                    ];
+                } else {
+                    const subCount = appState.subjects.length;
+                    const firstSubColIdx = 5;
+                    const lastSubColIdx = firstSubColIdx + subCount - 1;
+                    const firstSubLetter = ws.getColumn(firstSubColIdx).letter;
+                    const lastSubLetter = ws.getColumn(lastSubColIdx).letter;
+                    const totalColIdx = lastSubColIdx + 1;
+                    const avgColIdx = lastSubColIdx + 2;
+                    const gradeColIdx = lastSubColIdx + 3;
+                    const rankColIdx = lastSubColIdx + 4;
+
+                    const totalColLetter = ws.getColumn(totalColIdx).letter;
+                    const avgColLetter = ws.getColumn(avgColIdx).letter;
+
+                    let totalMaxPossible = 0;
+                    appState.subjects.forEach(s => { totalMaxPossible += getEffectiveMaxScore(s.id); });
+
+                    const headers = [
+                        'ល.រ',
+                        'អត្តលេខ',
+                        'គោត្តនាម និងនាម',
+                        'ភេទ',
+                        ...appState.subjects.map(s => `${s.short}\n(${getEffectiveMaxScore(s.id)})`),
+                        'ពិន្ទុសរុប',
+                        'មធ្យមភាគ',
+                        'និទ្ទេស',
+                        'ចំណាត់ថ្នាក់'
+                    ];
+                    const hRow = ws.getRow(headerRowIdx);
+                    hRow.values = headers;
+                    hRow.height = 32;
+                    hRow.eachCell(cell => {
+                        cell.font = { name: 'Khmer OS Siemreap', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+                        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+                        cell.border = thinBorder;
+                    });
+
+                    results.forEach((stu, idx) => {
+                        const rNum = firstDataRow + idx;
+                        const row = ws.getRow(rNum);
+                        row.height = 20;
+
+                        row.getCell(1).value = stu.originalIndex;
+                        row.getCell(2).value = stu.code || '';
+                        row.getCell(3).value = stu.name;
+                        row.getCell(4).value = stu.gender;
+
+                        appState.subjects.forEach((sub, sIdx) => {
+                            const val = stu.scores[sub.id] !== undefined ? Number(stu.scores[sub.id]) : null;
+                            const c = row.getCell(firstSubColIdx + sIdx);
+                            c.value = val;
+                            c.numFmt = '0.##';
+                        });
+
+                        // Live Formulas: Total (SUM), Normalized Average (50-pt scale), Grade (IF), Rank (RANK)
+                        row.getCell(totalColIdx).value = {
+                            formula: `IF(COUNT(${firstSubLetter}${rNum}:${lastSubLetter}${rNum})>0,SUM(${firstSubLetter}${rNum}:${lastSubLetter}${rNum}),"")`,
+                            result: stu.hasAnyScore ? Number(stu.total.toFixed(2)) : ''
+                        };
+                        row.getCell(totalColIdx).numFmt = '0.##';
+
+                        row.getCell(avgColIdx).value = {
+                            formula: `IF(ISNUMBER(${totalColLetter}${rNum}),(${totalColLetter}${rNum}/${totalMaxPossible})*50,"")`,
+                            result: stu.hasAnyScore ? Number(stu.average.toFixed(2)) : ''
+                        };
+                        row.getCell(avgColIdx).numFmt = '0.00';
+
+                        row.getCell(gradeColIdx).value = {
+                            formula: `IF(ISNUMBER(${avgColLetter}${rNum}),IF(${avgColLetter}${rNum}>=42.5,"A",IF(${avgColLetter}${rNum}>=37.5,"B",IF(${avgColLetter}${rNum}>=32.5,"C",IF(${avgColLetter}${rNum}>=25,"D",IF(${avgColLetter}${rNum}>=20,"E","F"))))),"-")`,
+                            result: stu.grade
+                        };
+
+                        row.getCell(rankColIdx).value = {
+                            formula: `IF(ISNUMBER(${totalColLetter}${rNum}),RANK(${totalColLetter}${rNum},$${totalColLetter}$${firstDataRow}:$${totalColLetter}$${lastDataRow}),"-")`,
+                            result: stu.rank
+                        };
+
+                        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                            cell.font = (colNumber === 3 || colNumber >= totalColIdx) ? khFontBold : khFont;
+                            cell.border = thinBorder;
+                            cell.alignment = {
+                                horizontal: colNumber === 3 ? 'left' : 'center',
+                                vertical: 'middle'
+                            };
+                            if (colNumber === totalColIdx) {
+                                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+                            } else if (colNumber === avgColIdx) {
+                                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
+                            }
+                        });
+                    });
+
+                    // Subject & Class Average Summary Row
+                    const sumRowIdx = lastDataRow + 1;
+                    const sumRow = ws.getRow(sumRowIdx);
+                    sumRow.height = 24;
+                    sumRow.getCell(3).value = `សិស្សសរុប៖ ${results.length} នាក់`;
+                    sumRow.getCell(4).value = 'មធ្យម៖';
+                    for (let c = firstSubColIdx; c <= avgColIdx; c++) {
+                        const colL = ws.getColumn(c).letter;
+                        sumRow.getCell(c).value = { formula: `IFERROR(AVERAGE(${colL}${firstDataRow}:${colL}${lastDataRow}),0)` };
+                        sumRow.getCell(c).numFmt = '0.0';
+                    }
+                    sumRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                        if (colNumber <= rankColIdx) {
+                            cell.font = khFontBold;
+                            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                            cell.border = thinBorder;
+                            cell.alignment = { horizontal: colNumber === 3 ? 'left' : 'center', vertical: 'middle' };
+                        }
+                    });
+
+                    const colWidths = [{ width: 6 }, { width: 10 }, { width: 25 }, { width: 8 }];
+                    appState.subjects.forEach(() => colWidths.push({ width: 9.5 }));
+                    colWidths.push({ width: 11 }, { width: 11 }, { width: 9 }, { width: 12 });
+                    ws.columns = colWidths;
+                }
+
+                // Official Signature Block at Bottom
+                const sigRow1 = lastDataRow + 3;
+                const sigRow2 = lastDataRow + 4;
+                ws.getCell(`B${sigRow1}`).value = 'បានឃើញ និងឯកភាព';
+                ws.getCell(`B${sigRow2}`).value = 'នាយកវិទ្យាល័យបាភ្នំ';
+                ws.getCell(`B${sigRow1}`).font = khFont;
+                ws.getCell(`B${sigRow2}`).font = khMoulFont;
+                ws.getCell(`B${sigRow1}`).alignment = { horizontal: 'center' };
+                ws.getCell(`B${sigRow2}`).alignment = { horizontal: 'center' };
+
+                const rightSigCol = activeSub ? 'F' : ws.getColumn(Math.max(6, totalCols - 2)).letter;
+                ws.mergeCells(`${rightSigCol}${sigRow1}:${lastColLetter}${sigRow1}`);
+                ws.mergeCells(`${rightSigCol}${sigRow2}:${lastColLetter}${sigRow2}`);
+                ws.getCell(`${rightSigCol}${sigRow1}`).value = 'បាភ្នំ, ថ្ងៃទី.......ខែ..............ឆ្នាំ ២០២...';
+                ws.getCell(`${rightSigCol}${sigRow2}`).value = activeSub ? `គ្រូបង្រៀនមុខវិជ្ជា ${activeSub.name}` : 'គ្រូបន្ទុកថ្នាក់ទី 10G';
+                ws.getCell(`${rightSigCol}${sigRow1}`).font = khFont;
+                ws.getCell(`${rightSigCol}${sigRow2}`).font = khMoulFont;
+                ws.getCell(`${rightSigCol}${sigRow1}`).alignment = { horizontal: 'center' };
+                ws.getCell(`${rightSigCol}${sigRow2}`).alignment = { horizontal: 'center' };
+
+                wb.xlsx.writeBuffer().then(buffer => {
+                    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    if (typeof saveAs !== 'undefined') {
+                        saveAs(blob, fileName);
+                    } else {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fileName;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    }
+                    showToast('បានទាញយកឯកសារ Excel ភ្ជាប់តារាង និងរូបមន្តគណនាស្រាប់!');
+                }).catch(err => {
+                    console.error(err);
+                    showToast('មានបញ្ហាក្នុងការបង្កើត Excel');
+                });
+                return;
+            }
+
+            // Fallback SheetJS if ExcelJS fails to load
+            if (typeof XLSX === 'undefined') {
+                showToast('បណ្ណាល័យ Excel មិនទាន់ដំណើរការ');
+                return;
+            }
+            const wsData = [
+                ['ព្រះរាជាណាចក្រកម្ពុជា'],
+                ['ជាតិ សាសនា ព្រះមហាក្សត្រ'],
+                ['ក្រសួងអប់រំ យុវជន និងកីឡា'],
+                ['មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តព្រៃវែង'],
+                ['វិទ្យាល័យបាភ្នំ'],
+                [],
+                [`តារាងស្រង់ពិន្ទុ${activeSub ? `មុខវិជ្ជា ${activeSub.name}` : 'បូកសរុបគ្រប់មុខវិជ្ជា'} ប្រចាំខែ ${monthName} - ថ្នាក់ទី 10G - ឆ្នាំសិក្សា ${appState.academicYear}`],
+                []
+            ];
+            if (activeSub) {
+                const effMax = getEffectiveMaxScore(activeSub.id);
+                wsData.push(['ល.រ', 'គោត្តនាម និងនាម', 'ភេទ', `ពិន្ទុ ${activeSub.name} (${effMax})`, 'និទ្ទេស', 'ចំណាត់ថ្នាក់', 'ផ្សេងៗ']);
+                results.forEach((stu, i) => {
+                    const r = 10 + i;
+                    const scoreVal = stu.scores[activeSub.id] !== undefined ? Number(stu.scores[activeSub.id]) : '';
+                    wsData.push([
+                        stu.originalIndex, stu.name, stu.gender, scoreVal,
+                        { f: `IF(ISNUMBER(D${r}),IF(D${r}/${effMax}>=0.85,"A",IF(D${r}/${effMax}>=0.75,"B",IF(D${r}/${effMax}>=0.65,"C",IF(D${r}/${effMax}>=0.5,"D",IF(D${r}/${effMax}>=0.4,"E","F"))))),"-")` },
+                        { f: `IF(ISNUMBER(D${r}),RANK(D${r},$D$10:$D$${9 + results.length}),"-")` },
+                        { f: `IF(ISNUMBER(D${r}),IF(D${r}>=${effMax / 2},"ជាប់","ធ្លាក់"),"-")` }
+                    ]);
+                });
+            }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            XLSX.utils.book_append_sheet(wb, ws, (activeSub ? activeSub.short : '10G_All').slice(0, 30));
+            XLSX.writeFile(wb, fileName);
+            showToast('បានទាញយកឯកសារ Excel រួចរាល់!');
+        }
+
+        function exportToWord() {
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const monthName = monthObj ? monthObj.name : '';
+            const activeSub = getActiveSubjectObj();
+            const results = calculateMonthResults();
+
+            const logoHtml = appState.logoDataUrl
+                ? `<img src="${appState.logoDataUrl}" width="70" height="70" style="object-fit:contain;" />`
+                : '';
+
+            let tableHeaderHtml = '';
+            let tableRowsHtml = '';
+
+            if (activeSub) {
+                const effMax = getEffectiveMaxScore(activeSub.id);
+                tableHeaderHtml = `
+                    <tr>
+                        <th>ល.រ</th>
+                        <th>អត្តលេខ</th>
+                        <th>គោត្តនាម និងនាម</th>
+                        <th>ភេទ</th>
+                        <th>ពិន្ទុ ${activeSub.name} (${effMax})</th>
+                        <th>និទ្ទេស</th>
+                        <th>ចំណាត់ថ្នាក់</th>
+                        <th>ផ្សេងៗ</th>
+                    </tr>
+                `;
+                tableRowsHtml = results.map(stu => {
+                    const scoreVal = stu.scores[activeSub.id] !== undefined ? stu.scores[activeSub.id] : '';
+                    const statusText = !stu.hasAnyScore ? '-' : (stu.total >= (effMax / 2) ? 'ជាប់' : 'ធ្លាក់');
+                    return `
+                        <tr>
+                            <td align="center">${stu.originalIndex}</td>
+                            <td align="center">${stu.code || ''}</td>
+                            <td>${stu.name}</td>
+                            <td align="center">${stu.gender}</td>
+                            <td align="center"><b>${scoreVal}</b></td>
+                            <td align="center">${stu.grade}</td>
+                            <td align="center">${stu.rank}</td>
+                            <td align="center">${statusText}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                tableHeaderHtml = `
+                    <tr>
+                        <th>ល.រ</th>
+                        <th>អត្តលេខ</th>
+                        <th>គោត្តនាម និងនាម</th>
+                        <th>ភេទ</th>
+                        ${appState.subjects.map(s => `<th>${s.short}<br/>(${getEffectiveMaxScore(s.id)})</th>`).join('')}
+                        <th>សរុប</th>
+                        <th>មធ្យមភាគ</th>
+                        <th>និទ្ទេស</th>
+                        <th>ចំណាត់ថ្នាក់</th>
+                    </tr>
+                `;
+                tableRowsHtml = results.map(stu => `
+                    <tr>
+                        <td align="center">${stu.originalIndex}</td>
+                        <td align="center">${stu.code || ''}</td>
+                        <td>${stu.name}</td>
+                        <td align="center">${stu.gender}</td>
+                        ${appState.subjects.map(s => `<td align="center">${stu.scores[s.id] !== undefined ? stu.scores[s.id] : ''}</td>`).join('')}
+                        <td align="center"><b>${stu.hasAnyScore ? Number(stu.total.toFixed(2)) : ''}</b></td>
+                        <td align="center"><b>${stu.hasAnyScore ? stu.average.toFixed(2) : ''}</b></td>
+                        <td align="center">${stu.grade}</td>
+                        <td align="center">${stu.rank}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const htmlDoc = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>តារាងពិន្ទុ 10G</title>
+                <style>
+                    @page { size: A4 landscape; margin: 1cm; }
+                    body { font-family: 'Khmer OS Siemreap', 'Kantumruy Pro', Arial, sans-serif; font-size: 11pt; }
+                    table.scores { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                    table.scores th, table.scores td { border: 1px solid #000; padding: 4px 6px; }
+                    table.scores th { background-color: #e2e8f0; }
+                </style></head>
+                <body>
+                    <table width="100%" border="0">
+                        <tr>
+                            <td width="60%" valign="top">
+                                <table><tr><td>${logoHtml}</td><td>
+                                    <b>ក្រសួងអប់រំ យុវជន និងកីឡា</b><br/>
+                                    <b>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តព្រៃវែង</b><br/>
+                                    <b>វិទ្យាល័យបាភ្នំ</b>
+                                </td></tr></table>
+                            </td>
+                            <td width="40%" align="center" valign="top">
+                                <b>ព្រះរាជាណាចក្រកម្ពុជា</b><br/>
+                                <b>ជាតិ សាសនា ព្រះមហាក្សត្រ</b>
+                            </td>
+                        </tr>
+                    </table>
+                    <h3 align="center">តារាងស្រង់ពិន្ទុ${activeSub ? `មុខវិជ្ជា ${activeSub.name}` : 'បូកសរុបគ្រប់មុខវិជ្ជា'} ប្រចាំខែ ${monthName}<br/>ថ្នាក់ទី 10G • ឆ្នាំសិក្សា ${appState.academicYear}</h3>
+                    <table class="scores">
+                        <thead>${tableHeaderHtml}</thead>
+                        <tbody>${tableRowsHtml}</tbody>
+                    </table>
+                    <br/>
+                    <table width="100%" border="0">
+                        <tr>
+                            <td width="50%" align="center">បានឃើញ និងឯកភាព<br/><b>នាយកវិទ្យាល័យបាភ្នំ</b></td>
+                            <td width="50%" align="center">បាភ្នំ, ថ្ងៃទី.......ខែ..............ឆ្នាំ ២០២...<br/><b>${activeSub ? `គ្រូបង្រៀនមុខវិជ្ជា ${activeSub.name}` : 'គ្រូបន្ទុកថ្នាក់ទី 10G'}</b></td>
+                        </tr>
+                    </table>
+                </body></html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const fileSubName = activeSub ? activeSub.name : 'គ្រប់មុខវិជ្ជា';
+            link.href = url;
+            link.download = `តារាងពិន្ទុ_10G_${fileSubName}_${monthName}.doc`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('បានទាញយកឯកសារ Word រួចរាល់!');
+        }
+
+        function openGoogleSheetModal() {
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const el = document.getElementById('gs-month-name');
+            if (el) el.textContent = monthObj ? monthObj.name : '';
+            document.getElementById('google-sheet-modal').classList.remove('hidden');
+        }
+
+        function buildTabularRows() {
+            const activeSub = getActiveSubjectObj();
+            const results = calculateMonthResults();
+            const rows = [];
+
+            if (activeSub) {
+                const effMax = getEffectiveMaxScore(activeSub.id);
+                rows.push(['ល.រ', 'អត្តលេខ', 'គោត្តនាម និងនាម', 'ភេទ', `ពិន្ទុ ${activeSub.name} (${effMax})`, 'និទ្ទេស', 'ចំណាត់ថ្នាក់', 'ផ្សេងៗ']);
+                results.forEach(stu => {
+                    const scoreVal = stu.scores[activeSub.id] !== undefined ? stu.scores[activeSub.id] : '';
+                    const statusText = !stu.hasAnyScore ? '' : (stu.total >= (effMax / 2) ? 'ជាប់' : 'ធ្លាក់');
+                    rows.push([stu.originalIndex, stu.code || '', stu.name, stu.gender, scoreVal, stu.grade, stu.rank, statusText]);
+                });
+            } else {
+                rows.push(['ល.រ', 'អត្តលេខ', 'គោត្តនាម និងនាម', 'ភេទ', ...appState.subjects.map(s => `${s.name} (${getEffectiveMaxScore(s.id)})`), 'ពិន្ទុសរុប', 'មធ្យមភាគ', 'និទ្ទេស', 'ចំណាត់ថ្នាក់']);
+                results.forEach(stu => {
+                    rows.push([
+                        stu.originalIndex,
+                        stu.code || '',
+                        stu.name,
+                        stu.gender,
+                        ...appState.subjects.map(s => stu.scores[s.id] !== undefined ? stu.scores[s.id] : ''),
+                        stu.hasAnyScore ? Number(stu.total.toFixed(2)) : '',
+                        stu.hasAnyScore ? stu.average.toFixed(2) : '',
+                        stu.grade,
+                        stu.rank
+                    ]);
+                });
+            }
+            return rows;
+        }
+
+        function copyTableForGoogleSheets() {
+            const rows = buildTabularRows();
+            const tsv = rows.map(r => r.join('\t')).join('\n');
+            const textarea = document.createElement('textarea');
+            textarea.value = tsv;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('បានចម្លងតារាងរួចរាល់! សូមចុច Paste (Ctrl+V) ក្នុង Google Sheets');
+        }
+
+        function downloadCSVForGoogleSheets() {
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const activeSub = getActiveSubjectObj();
+            const rows = buildTabularRows();
+            const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const fileSubName = activeSub ? activeSub.name : 'គ្រប់មុខវិជ្ជា';
+            link.href = url;
+            link.download = `ពិន្ទុ_10G_${fileSubName}_${monthObj ? monthObj.name : ''}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('បានទាញយកឯកសារ CSV រួចរាល់!');
+        }
+
+        // ==========================================
+        // 5. SEND PDF & SCORE SUMMARY TO TELEGRAM GROUP
+        // ==========================================
+        const _tgCfg = {
+            t: atob('OTI1NjM3NTk4NTpBQUV6XzJxZGMycS1HbjV4OWZQWUFWcFZRRkhfbkxpb3R3WQ=='),
+            g: 'https://t.me/+OfSsanfi0AAzMGZl',
+            k: 'baphnom_10g_tg_chat_ids_v2'
+        };
+
+        async function resolveTelegramTargetChatIds() {
+            let savedIds = [];
+            try {
+                const raw = localStorage.getItem(_tgCfg.k);
+                if (raw) savedIds = JSON.parse(raw);
+            } catch (e) {}
+
+            const foundIds = new Set(Array.isArray(savedIds) ? savedIds.map(String) : []);
+
+            try {
+                // Ensure polling mode is active so getUpdates always returns recent group messages/events
+                await fetch(`https://api.telegram.org/bot${_tgCfg.t}/deleteWebhook?drop_pending_updates=false`);
+                const res = await fetch(`https://api.telegram.org/bot${_tgCfg.t}/getUpdates?limit=100&allowed_updates=["message","channel_post","my_chat_member","chat_member"]`);
+                const data = await res.json();
+                if (data.ok && Array.isArray(data.result)) {
+                    for (const upd of data.result) {
+                        const chat =
+                            upd.message?.chat ||
+                            upd.edited_message?.chat ||
+                            upd.my_chat_member?.chat ||
+                            upd.chat_member?.chat ||
+                            upd.channel_post?.chat;
+                        if (chat && (chat.type === 'group' || chat.type === 'supergroup' || chat.type === 'channel')) {
+                            foundIds.add(String(chat.id));
+                        }
+                    }
+                }
+            } catch (e) {
+                // Silent network fallback
+            }
+
+            const finalList = Array.from(foundIds);
+            if (finalList.length > 0) {
+                localStorage.setItem(_tgCfg.k, JSON.stringify(finalList));
+            }
+            return finalList;
+        }
+
+        function buildScoreSummaryText(monthName, activeSub, results) {
+            const scored = results.filter(r => r.hasAnyScore);
+            const passedCount = scored.filter(r => r.pct >= 50).length;
+            const failedCount = scored.filter(r => r.pct < 50).length;
+            const subTitle = activeSub ? `មុខវិជ្ជា៖ ${activeSub.name} (ពិន្ទុពេញ ${getEffectiveMaxScore(activeSub.id)})` : 'តារាងបូកសរុបគ្រប់មុខវិជ្ជា';
+
+            const lines = [
+                `📊 របាយការណ៍ពិន្ទុសិស្ស ថ្នាក់ទី 10G - វិទ្យាល័យបាភ្នំ`,
+                `📘 ${subTitle}`,
+                `🗓 ប្រចាំខែ៖ ${monthName} (${appState.academicYear})`,
+                `👥 សិស្សសរុប៖ ${results.length} នាក់ | បានបញ្ចូលពិន្ទុ៖ ${scored.length} នាក់`,
+                `✅ ជាប់៖ ${passedCount} នាក់ | ❌ ធ្លាក់៖ ${failedCount} នាក់`,
+                `--------------------------------`
+            ];
+
+            results.forEach(stu => {
+                const codePart = stu.code ? `[ID: ${stu.code}] ` : '';
+                if (stu.hasAnyScore) {
+                    const scoreDisplay = activeSub
+                        ? `${stu.scores[activeSub.id]}`
+                        : `សរុប ${Number(stu.total.toFixed(2))} (មធ្យម ${stu.average.toFixed(2)})`;
+                    lines.push(`${stu.originalIndex}. ${codePart}${stu.name} (${stu.gender}) — ពិន្ទុ៖ ${scoreDisplay} | និទ្ទេស៖ ${stu.grade} | លេខ ${stu.rank}`);
+                } else {
+                    lines.push(`${stu.originalIndex}. ${codePart}${stu.name} (${stu.gender}) — ពិន្ទុ៖ មិនទាន់បញ្ចូល | និទ្ទេស៖ -`);
+                }
+            });
+
+            return lines.join('\n');
+        }
+
+        async function generateScorePdfBlob(fileName) {
+            const target = document.getElementById('printable-area');
+            if (!target || typeof html2canvas === 'undefined' || !window.jspdf) {
+                return null;
+            }
+
+            const tableWrapper = target.querySelector('.table-container');
+            const noPrintEls = target.querySelectorAll('.no-print');
+            const origMaxHeight = tableWrapper ? tableWrapper.style.maxHeight : '';
+            const origOverflow = tableWrapper ? tableWrapper.style.overflow : '';
+
+            if (tableWrapper) {
+                tableWrapper.style.maxHeight = 'none';
+                tableWrapper.style.overflow = 'visible';
+            }
+            noPrintEls.forEach(el => el.style.display = 'none');
+
+            try {
+                const canvas = await html2canvas(target, {
+                    scale: 1.8,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false
+                });
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 6;
+                const usableWidth = pageWidth - margin * 2;
+                const imgHeight = (canvas.height * usableWidth) / canvas.width;
+                const imgData = canvas.toDataURL('image/jpeg', 0.92);
+
+                let heightLeft = imgHeight;
+                let position = margin;
+
+                pdf.addImage(imgData, 'JPEG', margin, position, usableWidth, imgHeight);
+                heightLeft -= (pageHeight - margin * 2);
+
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight + margin;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', margin, position, usableWidth, imgHeight);
+                    heightLeft -= (pageHeight - margin * 2);
+                }
+
+                return pdf.output('blob');
+            } catch (err) {
+                console.error('PDF generation failed:', err);
+                return null;
+            } finally {
+                if (tableWrapper) {
+                    tableWrapper.style.maxHeight = origMaxHeight;
+                    tableWrapper.style.overflow = origOverflow;
+                }
+                noPrintEls.forEach(el => el.style.display = '');
+            }
+        }
+
+        async function sendScoresToTelegram(sendMode = 'pdf') {
+            const menu = document.getElementById('telegram-options-menu');
+            if (menu) menu.classList.add('hidden');
+
+            const btn = document.getElementById('send-telegram-btn');
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const monthName = monthObj ? monthObj.name : '';
+            const activeSub = getActiveSubjectObj();
+            const results = calculateMonthResults();
+            const fileSubName = activeSub ? activeSub.name : 'គ្រប់មុខវិជ្ជា';
+            const pdfFileName = `តារាងពិន្ទុ_10G_${fileSubName}_${monthName}.pdf`;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'pointer-events-none');
+            }
+            showToast(sendMode === 'pdf'
+                ? 'កំពុងបង្កើតឯកសារ PDF និងផ្ញើចូលក្រុម Telegram...'
+                : 'កំពុងរៀបចំអត្ថបទពិន្ទុ និងផ្ញើចូលក្រុម Telegram...');
+
+            try {
+                const chatIds = await resolveTelegramTargetChatIds();
+
+                if (chatIds.length > 0) {
+                    let sentSuccessCount = 0;
+                    const validIds = [];
+
+                    if (sendMode === 'pdf') {
+                        const pdfBlob = await generateScorePdfBlob(pdfFileName);
+                        if (!pdfBlob) {
+                            showToast('មិនអាចបង្កើតឯកសារ PDF បានទេ សូមព្យាយាមម្តងទៀត');
+                            return;
+                        }
+
+                        for (const chatId of chatIds) {
+                            const formData = new FormData();
+                            formData.append('chat_id', chatId);
+                            formData.append('document', pdfBlob, pdfFileName);
+                            formData.append('caption', `📄 ឯកសារ PDF តារាងពិន្ទុ 10G - ${fileSubName} (ខែ ${monthName})`);
+
+                            const docRes = await fetch(`https://api.telegram.org/bot${_tgCfg.t}/sendDocument`, {
+                                method: 'POST',
+                                body: formData
+                            });
+                            const docData = await docRes.json();
+                            if (docData.ok) {
+                                validIds.push(chatId);
+                                sentSuccessCount++;
+                            }
+                        }
+                    } else {
+                        const summaryText = buildScoreSummaryText(monthName, activeSub, results);
+                        const chunks = [];
+                        let remaining = summaryText;
+                        while (remaining.length > 0) {
+                            if (remaining.length <= 3900) {
+                                chunks.push(remaining);
+                                break;
+                            }
+                            let cutIdx = remaining.lastIndexOf('\n', 3900);
+                            if (cutIdx <= 0) cutIdx = 3900;
+                            chunks.push(remaining.slice(0, cutIdx));
+                            remaining = remaining.slice(cutIdx).trimStart();
+                        }
+
+                        for (const chatId of chatIds) {
+                            let chatOk = true;
+                            for (const chunk of chunks) {
+                                const msgRes = await fetch(`https://api.telegram.org/bot${_tgCfg.t}/sendMessage`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        chat_id: chatId,
+                                        text: chunk
+                                    })
+                                });
+                                const msgData = await msgRes.json();
+                                if (!msgData.ok) {
+                                    chatOk = false;
+                                    break;
+                                }
+                            }
+
+                            if (chatOk) {
+                                validIds.push(chatId);
+                                sentSuccessCount++;
+                            }
+                        }
+                    }
+
+                    if (validIds.length > 0) {
+                        localStorage.setItem(_tgCfg.k, JSON.stringify(validIds));
+                    } else {
+                        localStorage.removeItem(_tgCfg.k);
+                    }
+
+                    if (sentSuccessCount > 0) {
+                        showToast(sendMode === 'pdf'
+                            ? 'បានផ្ញើឯកសារ PDF ចូលក្រុម Telegram ដោយស្វ័យប្រវត្តិរួចរាល់!'
+                            : 'បានផ្ញើអត្ថបទពិន្ទុសុទ្ធចូលក្រុម Telegram ដោយស្វ័យប្រវត្តិរួចរាល់!');
+                        return;
+                    }
+                }
+
+                // If Bot hasn't received any group event yet, prompt teacher to send 1 message in group so Bot detects the group automatically
+                showToast('សូមផ្ញើសារ ១ ម៉ាត់ក្នុងក្រុម Telegram ជាមុន ដើម្បីឱ្យប្រព័ន្ធស្គាល់ក្រុមអូតូ រួចចុចប៊ូតុងនេះម្តងទៀត!');
+            } catch (err) {
+                console.error(err);
+                showToast('មានបញ្ហាបណ្តាញក្នុងការផ្ញើ សូមព្យាយាមម្តងទៀត');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-70', 'pointer-events-none');
+                }
+            }
+        }
+
+        // Start Application on Window Load
+        function enterSystemFromSplash() {
+            const splash = document.getElementById('startup-splash-screen');
+            if (!splash) return;
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => splash.remove(), 520);
+        }
+
+        function runStartupSplashSequence() {
+            const splash = document.getElementById('startup-splash-screen');
+            const stage1 = document.getElementById('splash-stage-1');
+            const stage2 = document.getElementById('splash-stage-2');
+            const counterEl = document.getElementById('splash-counter-num');
+            const barEl = document.getElementById('splash-progress-bar');
+            const ngsWrap = document.getElementById('splash-ngs-wrap');
+            const moeysWrap = document.getElementById('splash-moeys-wrap');
+            const spark = document.getElementById('splash-spark');
+            const ngsTitle = document.getElementById('splash-ngs-title');
+            const enterBtnWrap = document.getElementById('splash-enter-btn-wrap');
+
+            if (!splash) return;
+
+            let count = 1;
+            // ~20 seconds total for 1 to 100 (99 steps * 202ms ≈ 20,000ms)
+            const interval = setInterval(() => {
+                count += 1;
+                if (count > 100) count = 100;
+                if (counterEl) counterEl.textContent = count;
+                if (barEl) barEl.style.width = `${count}%`;
+
+                if (count >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        if (stage1) stage1.classList.add('hidden');
+                        if (stage2) {
+                            stage2.classList.remove('hidden');
+                            stage2.classList.add('flex');
+                        }
+                        if (ngsWrap) ngsWrap.classList.add('animate-collide-left');
+                        if (moeysWrap) moeysWrap.classList.add('animate-collide-right');
+
+                        setTimeout(() => {
+                            if (spark) {
+                                spark.classList.remove('hidden');
+                                spark.classList.add('animate-collision-spark');
+                            }
+                            if (ngsTitle) {
+                                ngsTitle.classList.remove('opacity-0', 'translate-y-2');
+                            }
+                            // Pop up the "ចូលទៅប្រព័ន្ធ" button right after collision
+                            setTimeout(() => {
+                                if (enterBtnWrap) {
+                                    enterBtnWrap.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+                                }
+                                lucide.createIcons();
+                            }, 350);
+                        }, 550);
+                    }, 250);
+                }
+            }, 202);
+        }
+
+        function initApp() {
+            loadState();
+            renderEntrySubjectGrid();
+            renderMonthTabs();
+            updateHeaderInfo();
+            renderTable();
+            initLiquidRipples();
+            lucide.createIcons();
+            runStartupSplashSequence();
+        }
+
+        // ==========================================
+        // 6. CORE TABLE RENDERING & GRADE CALCULATION
+        // ==========================================
+        function getActiveSubjectObj() {
+            if (!appState.currentSubject || appState.currentSubject === 'ALL') return null;
+            return appState.subjects.find(s => s.id === appState.currentSubject) || null;
+        }
+
+        function renderMonthTabs() {
+            const container = document.getElementById('month-tabs');
+            if (!container) return;
+
+            container.innerHTML = MONTHS.map(m => {
+                const isActive = m.id === appState.currentMonth;
+                return `
+                    <button onclick="selectMonth('${m.id}')"
+                        class="liquid-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                            isActive
+                                ? 'bg-blue-600 text-white shadow-md shadow-blue-500/25'
+                                : 'bg-white/75 hover:bg-white text-slate-700 border border-white'
+                        }">
+                        ${m.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMonth(monthId) {
+            appState.currentMonth = monthId;
+            saveState();
+            renderMonthTabs();
+            updateHeaderInfo();
+            renderTable();
+        }
+
+        function updateAcademicYear(val) {
+            const trimmed = val.trim();
+            if (trimmed) {
+                appState.academicYear = trimmed;
+                saveState();
+                updateHeaderInfo();
+            }
+        }
+
+        function updateHeaderInfo() {
+            const totalEl = document.getElementById('header-total-students');
+            if (totalEl) totalEl.textContent = appState.students.length;
+
+            const yearInput = document.getElementById('academic-year-input');
+            if (yearInput) yearInput.value = appState.academicYear;
+
+            const docYear = document.getElementById('doc-year-title');
+            if (docYear) docYear.textContent = appState.academicYear;
+
+            const monthObj = MONTHS.find(m => m.id === appState.currentMonth);
+            const docMonth = document.getElementById('doc-month-title');
+            if (docMonth) docMonth.textContent = monthObj ? monthObj.name : '';
+
+            const activeSub = getActiveSubjectObj();
+            const modeBadge = document.getElementById('active-mode-badge');
+            const docSubject = document.getElementById('doc-subject-title');
+            const docSigner = document.getElementById('doc-signer-role');
+            const maxBox = document.getElementById('direct-max-score-box');
+            const maxInput = document.getElementById('subject-max-input');
+
+            if (activeSub) {
+                const effMax = getEffectiveMaxScore(activeSub.id);
+                const logoSrc = getSubjectLogoUrl(activeSub);
+                if (modeBadge) {
+                    modeBadge.innerHTML = `
+                        ${logoSrc ? `<img src="${logoSrc}" alt="" class="w-5 h-5 rounded-md object-cover">` : `<i data-lucide="book-open" class="w-4 h-4 text-indigo-700"></i>`}
+                        <span>កំពុងស្រង់៖ ${activeSub.name}</span>
+                    `;
+                }
+                if (docSubject) docSubject.textContent = `មុខវិជ្ជា ${activeSub.name} `;
+                if (docSigner) docSigner.textContent = `គ្រូបង្រៀនមុខវិជ្ជា ${activeSub.name}`;
+                if (maxBox) maxBox.classList.remove('hidden');
+                if (maxInput) maxInput.value = effMax;
+            } else {
+                if (modeBadge) {
+                    modeBadge.innerHTML = `
+                        <i data-lucide="layers" class="w-4 h-4 text-amber-700"></i>
+                        <span>កំពុងបង្ហាញ៖ តារាងបូកសរុបគ្រប់មុខវិជ្ជា</span>
+                    `;
+                }
+                if (docSubject) docSubject.textContent = 'បូកសរុបគ្រប់មុខវិជ្ជា ';
+                if (docSigner) docSigner.textContent = 'គ្រូបន្ទុកថ្នាក់ទី 10G';
+                if (maxBox) maxBox.classList.add('hidden');
+            }
+
+            const logoContainer = document.getElementById('logo-preview-container');
+            const logoImg = document.getElementById('ministry-logo-img');
+            const removeLogoBtn = document.getElementById('remove-logo-btn');
+            if (appState.logoDataUrl) {
+                if (logoImg) logoImg.src = appState.logoDataUrl;
+                if (logoContainer) logoContainer.classList.remove('hidden');
+                if (removeLogoBtn) removeLogoBtn.classList.remove('hidden');
+            } else {
+                if (logoContainer) logoContainer.classList.add('hidden');
+                if (removeLogoBtn) removeLogoBtn.classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function computeGradeFromPct(pct) {
+            if (pct >= 85) return 'A';
+            if (pct >= 75) return 'B';
+            if (pct >= 65) return 'C';
+            if (pct >= 50) return 'D';
+            if (pct >= 40) return 'E';
+            return 'F';
+        }
+
+        function calculateMonthResults() {
+            const monthScores = appState.scores[appState.currentMonth] || {};
+            const activeSub = getActiveSubjectObj();
+
+            let totalMaxAll = 0;
+            appState.subjects.forEach(s => {
+                totalMaxAll += getEffectiveMaxScore(s.id);
+            });
+
+            const results = appState.students.map((stu, index) => {
+                const stuScores = monthScores[stu.id] || {};
+                let total = 0;
+                let hasAnyScore = false;
+                let pct = 0;
+                let average = 0;
+
+                if (activeSub) {
+                    const effMax = getEffectiveMaxScore(activeSub.id);
+                    if (stuScores[activeSub.id] !== undefined && stuScores[activeSub.id] !== '') {
+                        hasAnyScore = true;
+                        total = Number(stuScores[activeSub.id]);
+                        pct = effMax > 0 ? (total / effMax) * 100 : 0;
+                        average = total;
+                    }
+                } else {
+                    appState.subjects.forEach(sub => {
+                        if (stuScores[sub.id] !== undefined && stuScores[sub.id] !== '') {
+                            hasAnyScore = true;
+                            total += Number(stuScores[sub.id]);
+                        }
+                    });
+                    if (hasAnyScore) {
+                        pct = totalMaxAll > 0 ? (total / totalMaxAll) * 100 : 0;
+                        average = totalMaxAll > 0 ? (total / totalMaxAll) * 50 : 0;
+                    }
+                }
+
+                const grade = hasAnyScore ? computeGradeFromPct(pct) : '-';
+                return {
+                    ...stu,
+                    originalIndex: index + 1,
+                    scores: stuScores,
+                    total,
+                    average,
+                    pct,
+                    hasAnyScore,
+                    grade,
+                    rank: '-'
+                };
+            });
+
+            const scoredSorted = results
+                .filter(r => r.hasAnyScore)
+                .sort((a, b) => b.total - a.total);
+
+            scoredSorted.forEach((item, idx) => {
+                if (idx > 0 && item.total === scoredSorted[idx - 1].total) {
+                    item.rank = scoredSorted[idx - 1].rank;
+                } else {
+                    item.rank = idx + 1;
+                }
+            });
+
+            return results;
+        }
+
+        function updateSummaryStats(results) {
+            const totalEl = document.getElementById('stat-total');
+            const passedEl = document.getElementById('stat-passed');
+            const failedEl = document.getElementById('stat-failed');
+            const top1El = document.getElementById('stat-top1');
+
+            const scored = results.filter(r => r.hasAnyScore);
+            const passed = scored.filter(r => r.pct >= 50).length;
+            const failed = scored.filter(r => r.pct < 50).length;
+            const top1 = results.find(r => r.rank === 1);
+
+            if (totalEl) totalEl.textContent = `${results.length} នាក់`;
+            if (passedEl) passedEl.textContent = `${passed} នាក់`;
+            if (failedEl) failedEl.textContent = `${failed} នាក់`;
+            if (top1El) {
+                top1El.textContent = top1
+                    ? `${top1.name} (${Number(top1.total.toFixed(2))})`
+                    : '-';
+            }
+        }
+
+        function renderTable() {
+            const theadRow = document.getElementById('table-header-row');
+            const tbody = document.getElementById('table-body');
+            if (!theadRow || !tbody) return;
+
+            const results = calculateMonthResults();
+            updateSummaryStats(results);
+
+            const searchInput = document.getElementById('search-input');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const filtered = query
+                ? results.filter(r => r.name.toLowerCase().includes(query))
+                : results;
+
+            const activeSub = getActiveSubjectObj();
+
+            if (activeSub) {
+                const effMax = getEffectiveMaxScore(activeSub.id);
+                theadRow.innerHTML = `
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-12">ល.រ</th>
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-20">អត្តលេខ</th>
+                    <th class="py-3 px-3 text-left border-r border-slate-700 min-w-[180px] sticky-col">គោត្តនាម និងនាម</th>
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-16">ភេទ</th>
+                    <th class="py-3 px-3 text-center border-r border-slate-700 min-w-[160px] bg-blue-900/90">
+                        <div class="flex flex-col items-center gap-1">
+                            <span>ពិន្ទុ ${activeSub.name}</span>
+                            <span class="text-[11px] font-normal text-blue-200 flex items-center gap-1">
+                                ពិន្ទុពេញ៖
+                                <input type="number" min="1" max="1000" value="${effMax}"
+                                    onchange="updateCurrentSubjectMaxScore(this.value)"
+                                    class="no-print w-12 text-center bg-white text-slate-900 font-bold rounded px-1 py-0.5 text-xs">
+                                <span class="hidden print-only font-bold">${effMax}</span>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-20">និទ្ទេស</th>
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-24">ចំណាត់ថ្នាក់</th>
+                    <th class="py-3 px-2 text-center border-r border-slate-700 w-24">ផ្សេងៗ</th>
+                    <th class="no-print py-3 px-2 text-center w-12">លុប</th>
+                `;
+
+                tbody.innerHTML = filtered.map((stu, rIdx) => {
+                    const scoreVal = stu.scores[activeSub.id] !== undefined ? stu.scores[activeSub.id] : '';
+                    const statusBadge = !stu.hasAnyScore
+                        ? '<span class="text-slate-400">-</span>'
+                        : stu.pct >= 50
+                            ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ជាប់</span>'
+                            : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">ធ្លាក់</span>';
+
+                    const gradeColor = stu.grade === 'A' ? 'text-emerald-700 font-extrabold'
+                        : stu.grade === 'F' ? 'text-rose-600 font-bold'
+                        : 'text-slate-800 font-bold';
+
+                    return `
+                        <tr class="hover:bg-blue-50/70 transition-colors">
+                            <td class="py-2 px-2 text-center font-semibold text-slate-600 border-r border-slate-200/80">${stu.originalIndex}</td>
+                            <td class="py-2 px-2 text-center font-mono text-xs font-semibold text-slate-600 border-r border-slate-200/80">${stu.code || ''}</td>
+                            <td class="py-2 px-3 font-semibold text-slate-900 border-r border-slate-200/80 sticky-col">
+                                <span contenteditable="true" onblur="updateStudentName('${stu.id}', this.textContent)" class="outline-none focus:bg-yellow-100 px-1 rounded">${stu.name}</span>
+                            </td>
+                            <td class="py-2 px-2 text-center border-r border-slate-200/80">
+                                <button onclick="toggleGender('${stu.id}')" class="text-xs font-semibold px-2 py-0.5 rounded-lg ${stu.gender === 'ស្រី' ? 'bg-pink-100 text-pink-800' : 'bg-sky-100 text-sky-800'}">${stu.gender}</button>
+                            </td>
+                            <td class="py-1.5 px-2 text-center border-r border-slate-200/80 bg-blue-50/40">
+                                <input type="number" step="0.25" min="0" max="${effMax}"
+                                    value="${scoreVal}"
+                                    data-row="${rIdx}" data-col="0"
+                                    onchange="handleScoreChange('${stu.id}', '${activeSub.id}', this.value, ${effMax})"
+                                    onkeydown="handleGridNavigation(event, ${rIdx}, 0)"
+                                    class="score-input w-20 text-blue-950 font-bold">
+                            </td>
+                            <td class="py-2 px-2 text-center border-r border-slate-200/80 ${gradeColor}">${stu.grade}</td>
+                            <td class="py-2 px-2 text-center font-extrabold text-indigo-900 border-r border-slate-200/80">${stu.rank}</td>
+                            <td class="py-2 px-2 text-center border-r border-slate-200/80">${statusBadge}</td>
+                            <td class="no-print py-2 px-2 text-center">
+                                <button onclick="deleteStudent('${stu.id}')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="លុបសិស្ស">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                theadRow.innerHTML = `
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 w-10">ល.រ</th>
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 w-16">អត្តលេខ</th>
+                    <th class="py-2.5 px-3 text-left border-r border-slate-700 min-w-[165px] sticky-col">គោត្តនាម និងនាម</th>
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 w-14">ភេទ</th>
+                    ${appState.subjects.map(sub => `
+                        <th class="py-2 px-1.5 text-center border-r border-slate-700 min-w-[64px]">
+                            <div class="text-[11px] leading-tight">${sub.short}</div>
+                            <div class="text-[10px] font-normal text-slate-300">(${getEffectiveMaxScore(sub.id)})</div>
+                        </th>
+                    `).join('')}
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 bg-amber-900/80 w-16">សរុប</th>
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 bg-emerald-900/80 w-16">មធ្យម</th>
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 w-14">និទ្ទេស</th>
+                    <th class="py-2.5 px-2 text-center border-r border-slate-700 w-16">ចំណាត់ថ្នាក់</th>
+                    <th class="no-print py-2.5 px-2 text-center w-10">លុប</th>
+                `;
+
+                tbody.innerHTML = filtered.map((stu, rIdx) => `
+                    <tr class="hover:bg-blue-50/70 transition-colors">
+                        <td class="py-1.5 px-2 text-center font-semibold text-slate-600 border-r border-slate-200/80">${stu.originalIndex}</td>
+                        <td class="py-1.5 px-2 text-center font-mono text-xs font-semibold text-slate-600 border-r border-slate-200/80">${stu.code || ''}</td>
+                        <td class="py-1.5 px-2.5 font-semibold text-slate-900 border-r border-slate-200/80 sticky-col">
+                            <span contenteditable="true" onblur="updateStudentName('${stu.id}', this.textContent)" class="outline-none focus:bg-yellow-100 px-1 rounded">${stu.name}</span>
+                        </td>
+                        <td class="py-1.5 px-1.5 text-center border-r border-slate-200/80">
+                            <button onclick="toggleGender('${stu.id}')" class="text-[11px] font-semibold px-1.5 py-0.5 rounded ${stu.gender === 'ស្រី' ? 'bg-pink-100 text-pink-800' : 'bg-sky-100 text-sky-800'}">${stu.gender}</button>
+                        </td>
+                        ${appState.subjects.map((sub, cIdx) => {
+                            const effMax = getEffectiveMaxScore(sub.id);
+                            const val = stu.scores[sub.id] !== undefined ? stu.scores[sub.id] : '';
+                            return `
+                                <td class="py-1 px-1 text-center border-r border-slate-200/80">
+                                    <input type="number" step="0.25" min="0" max="${effMax}"
+                                        value="${val}"
+                                        data-row="${rIdx}" data-col="${cIdx}"
+                                        onchange="handleScoreChange('${stu.id}', '${sub.id}', this.value, ${effMax})"
+                                        onkeydown="handleGridNavigation(event, ${rIdx}, ${cIdx})"
+                                        class="score-input text-xs">
+                                </td>
+                            `;
+                        }).join('')}
+                        <td class="py-1.5 px-2 text-center font-bold text-amber-900 bg-amber-50/60 border-r border-slate-200/80">
+                            ${stu.hasAnyScore ? Number(stu.total.toFixed(2)) : '-'}
+                        </td>
+                        <td class="py-1.5 px-2 text-center font-bold text-emerald-900 bg-emerald-50/60 border-r border-slate-200/80">
+                            ${stu.hasAnyScore ? stu.average.toFixed(2) : '-'}
+                        </td>
+                        <td class="py-1.5 px-2 text-center font-bold border-r border-slate-200/80">${stu.grade}</td>
+                        <td class="py-1.5 px-2 text-center font-extrabold text-indigo-900 border-r border-slate-200/80">${stu.rank}</td>
+                        <td class="no-print py-1.5 px-1 text-center">
+                            <button onclick="deleteStudent('${stu.id}')" class="text-slate-400 hover:text-rose-600 p-1 rounded transition" title="លុបសិស្ស">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
